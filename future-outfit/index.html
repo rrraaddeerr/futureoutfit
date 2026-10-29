@@ -816,6 +816,27 @@
 <div class="toast" id="toast"></div>
 
 <style>
+  /* ---- Phase 2 family closet grid + ping badges ---- */
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:720px){.fgrid{grid-template-columns:1fr 1fr 1fr}}
+  .fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;
+    -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+  .fcard:active{transform:scale(.985)}
+  .fcard.taken{opacity:.6}
+  .fcard .mp{border-radius:14px;aspect-ratio:4/5}
+  .fcard .mn{font-weight:800;font-size:14px;margin-top:8px;line-height:1.25}
+  .fmeta{color:var(--ink-dim);font-size:12px;margin-top:2px}
+  .frow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .thxbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--pink);border-radius:999px;
+    padding:5px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .fint{font-size:12px;color:var(--ink-soft);font-weight:700}
+  nav.tabs button{position:relative}
+  .pingbadge{position:absolute;top:2px;right:4px;min-width:19px;height:19px;border-radius:999px;background:var(--grad);
+    color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 5px;z-index:2}
+  .pingstrip{margin:0 0 14px}
+</style>
+
+<style>
   /* ---- look page + boards ---- */
   .backbar{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
     color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:13px;padding:10px 15px;cursor:pointer;margin:2px 0 14px}
@@ -1152,27 +1173,27 @@ const CLOSET=[
   {id:"c1",name:"Papa's Chore Jacket",sil:"jacket",size:"Adult M — roll the cuffs",heri:true,metal:"gold",
    colors:["#5b3a1d","#2c2a1c","#caa14b"],lineage:["Papa Turner","Dad"],
    story:"Worn on the farm for twenty years. The left pocket still has a fleck of fence-paint Papa never washed out.",
-   offer:"free"},
+   offer:"free",cat:"Outerwear",thanks:12,interested:[]},
   {id:"c2",name:"Dad's Acid-Wash Denim",sil:"pants",size:"Big on you — belt it",heri:false,metal:"chrome",
    colors:["#7785ad","#2b3350","#cfd6ff"],lineage:["Dad"],
    story:"From Dad's skateboarding days. Already broken in to the perfect softness — you can't buy that.",
-   offer:"thanks",giver:"Dad"},
+   offer:"thanks",giver:"Dad",cat:"Bottoms",thanks:5,interested:[]},
   {id:"c3",name:"Aunt Rae's Pleated Rescue",sil:"dress",size:"Fits you now",heri:false,metal:"chrome",
    colors:["#7c3cff","#ff7a3c","#150a30"],lineage:["A charity-shop rack","Aunt Rae"],
    story:"Rae found this at the very back of a charity shop. It folds up to the size of a sandwich and springs right back.",
-   offer:"sell",price:6,cause:"the kids' clothing bank",contested:true,rival:"cousin Mia"},
+   offer:"sell",price:6,cause:"the kids' clothing bank",contested:true,rival:"cousin Mia",cat:"Dresses",thanks:8,interested:["cousin Mia"]},
   {id:"c4",name:"The Family Work Boots",sil:"shoe",size:"Half a size big",heri:true,metal:"gold",
    colors:["#3a2a18","#1c150d","#b9893f"],lineage:["Papa Turner","Dad","Aunt Rae"],
    story:"Re-soled three times. These boots have walked more miles than most cars — and they're not done yet.",
-   offer:"free",contested:true,rival:"cousin Leo"},
+   offer:"free",contested:true,rival:"cousin Leo",cat:"Shoes",thanks:19,interested:["cousin Leo"]},
   {id:"c5",name:"Mum's Techwear Shell",sil:"jacket",size:"Roomy — layer underneath",heri:false,metal:"chrome",
    colors:["#202327","#0a0b0d","#ff6a00"],lineage:["Mum"],
    story:"Properly waterproof. Mum cycled through ten winters in it and never once felt a drop.",
-   offer:"thanks",giver:"Mum"},
+   offer:"thanks",giver:"Mum",cat:"Outerwear",thanks:7,interested:[]},
   {id:"c6",name:"The Fuzzy Trail Fleece",sil:"coat",size:"Just right",heri:false,metal:"chrome",
    colors:["#1f5b3a","#ff8a3c","#e8e0cf"],lineage:["Cousin Mia"],
    story:"Mia grew out of it. Still as soft and warm as a hug on a freezing morning.",
-   offer:"sell",price:4,cause:"tree planting"},
+   offer:"sell",price:4,cause:"tree planting",cat:"Outerwear",thanks:9,interested:[]},
 ];
 
 /* ---- your crew: people who know YOU and make you fits (not history lessons) ----
@@ -1192,7 +1213,7 @@ const CREW_NOTE={
 };
 
 /* ---------- state ---------- */
-function load(){const d={saved:[],decoded:[],asked:[],quests:[],vibe:null,learnedThrift:false,claimed:[],lostFlip:[],thanks:[],fits:[],avatar:null,phoned:[],credits:0,creditLog:[],given:0,shared:false,addedFriends:[],flair:"🛹",ownedFlairs:["🛹"],name:"",isGrownUp:false,familyName:"",familyCode:"",campResponses:[],myCloset:[],myOutfits:[],cards:[],measurements:{},skin:"chrome",skinPicked:false,customSkins:[],boards:[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}]};const defBoards=()=>[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}];try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const m=Object.assign(d,s);if(!Array.isArray(m.boards)||!m.boards.length)m.boards=defBoards();if(!Array.isArray(m.cards))m.cards=[];if(!m.skinPicked&&(m.skin==="molten"||!m.skin))m.skin="chrome";return m;}}catch(e){}return d;}
+function load(){const d={saved:[],decoded:[],asked:[],quests:[],vibe:null,learnedThrift:false,claimed:[],lostFlip:[],thanks:[],fits:[],avatar:null,phoned:[],credits:0,creditLog:[],given:0,shared:false,addedFriends:[],flair:"🛹",ownedFlairs:["🛹"],name:"",isGrownUp:false,familyName:"",familyCode:"",campResponses:[],myCloset:[],myOutfits:[],cards:[],famItems:[],interest:{},itemThanks:{},flipWinner:{},pings:[],famCat:"All",measurements:{},skin:"chrome",skinPicked:false,customSkins:[],boards:[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}]};const defBoards=()=>[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}];try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const m=Object.assign(d,s);if(!Array.isArray(m.boards)||!m.boards.length)m.boards=defBoards();if(!Array.isArray(m.cards))m.cards=[];if(!Array.isArray(m.famItems))m.famItems=[];if(!m.interest||typeof m.interest!=="object")m.interest={};if(!m.itemThanks||typeof m.itemThanks!=="object")m.itemThanks={};if(!m.flipWinner||typeof m.flipWinner!=="object")m.flipWinner={};if(!Array.isArray(m.pings))m.pings=[];if(!m.skinPicked&&(m.skin==="molten"||!m.skin))m.skin="chrome";return m;}}catch(e){}return d;}
 function save(){state.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(state));cloudPushSoon();}
 let state=load();
 
@@ -1448,7 +1469,7 @@ function toggleSave(id){
   const i=state.saved.indexOf(id);
   if(i>=0){state.saved.splice(i,1);toast("Removed");}
   else{state.saved.unshift(id);toast("Saved to Your Vibe ✨");}
-  save();renderFeed();refreshQuests();
+  save();computePings();renderFeed();refreshQuests();
 }
 
 /* ---------- look detail ---------- */
@@ -1546,7 +1567,7 @@ function buildFit(id){
 // The Board tab (Pinterest-style): 3 nameable boards, each a grid of pins.
 function renderBoard(){
   const box=$("#boardBox"); if(!box)return;
-  box.innerHTML=cardsSectionHTML()+(state.boards||[]).map(b=>{
+  box.innerHTML=pingStripHTML()+cardsSectionHTML()+(state.boards||[]).map(b=>{
     const pins=(b.pins||[]).map(pid=>LOOKS.find(x=>x.id===pid)).filter(Boolean);
     const grid=pins.length
       ? `<div class="bgrid">${pins.map(l=>`<button class="pin" data-look="${l.id}"><div class="pic" style="--a:${l.colors[0]};--b:${l.colors[1]||l.colors[0]}">${deviceFrame("bp"+l.id,l.colors,l.era)}${lookArt(l)}</div><div class="pin-cap">${esc(l.name)}</div></button>`).join("")}</div>`
@@ -1561,6 +1582,7 @@ function renderBoard(){
   const rc=$("#remixCard"); if(rc) rc.onclick=openCardImport;
   const cm=$("#chMake"); if(cm) cm.onclick=openChallengeCard;
   $$("#boardBox .cardthumb").forEach(t=>t.onclick=()=>openCardActions(t.dataset.card));
+  bindPingButtons("#boardBox");
 }
 
 /* ---------- ask a grown-up ---------- */
@@ -2499,16 +2521,22 @@ function giverOf(item){return item.giver||item.lineage[item.lineage.length-1];}
 function lineageHTML(item){
   const parts=item.lineage.map(n=>`<span>${esc(n)}</span>`);
   if(state.claimed.includes(item.id))parts.push(`<span class="you">you ✨</span>`);
-  else if(state.lostFlip.includes(item.id))parts.push(`<span>${esc(item.rival)}</span>`);
+  else if(state.lostFlip.includes(item.id))parts.push(`<span>${esc((state.flipWinner&&state.flipWinner[item.id])||item.rival||"someone")}</span>`);
   else parts.push(`<span style="opacity:.55">next?</span>`);
   return `<div class="lineage">${parts.join('<span class="ar">→</span>')}</div>`;
 }
-function offerBadge(item){
-  const o=item.offer==="free"?`<span class="offer free">🎁 Free to a good home</span>`
+function offerPill(item){
+  return item.offer==="free"?`<span class="offer free">🎁 Free to a good home</span>`
     :item.offer==="thanks"?`<span class="offer thanks">💛 Pay with a thank-you</span>`
     :`<span class="offer sell">🪙 $${item.price} · half to ${esc(item.cause)}</span>`;
-  const f=item.contested?`<span class="offer flip">⚖️ ${esc(item.rival)} wants it too</span>`:"";
-  return o+f;
+}
+function offerBadge(item){
+  const inter=(typeof interestedOf==="function"?interestedOf(item):(item.interested||[])).filter(n=>n!=="you");
+  const taken=(typeof itemTaken==="function")&&itemTaken(item);
+  const f=taken?"":inter.length>=2?`<span class="offer flip">⚖️ ${inter.length} people want it — flip decides</span>`
+    :inter.length===1?`<span class="offer flip">⚖️ ${esc(inter[0])} wants it too</span>`
+    :item.contested?`<span class="offer flip">⚖️ ${esc(item.rival)} wants it too</span>`:"";
+  return offerPill(item)+f;
 }
 /* ---- My Closet: pieces the kid actually owns ---- */
 const ITEM_TYPES=[["tee","👕","Top"],["jacket","🧥","Jacket"],["coat","🧥","Coat"],["pants","👖","Pants"],["dress","👗","Dress"],["shoe","👟","Shoes"],["cap","🧢","Hat"]];
@@ -2536,26 +2564,16 @@ function renderCloset(){
   if(passed.length){
     h+=`<div class="lab" style="margin:16px 0 8px">Passed on 💛</div>`+passed.map(it=>{const z=zoneOf(it.passRegion);const local=!it.passRegion||it.passRegion==="home";return `<div class="know" style="margin-bottom:6px">${silEmoji(it.sil)} ${esc(it.name)} → <b>${esc(it.passedTo)}</b> ${z.flag}${local?"":` <span style="color:var(--ink-soft)">· ${esc(it.passShip||"a grown-up posts it")}</span>`}</div>`;}).join("");
   }
+  computePings(false); updatePingBadges();
   h+=`<div class="lab" style="margin:22px 0 10px">🧺 Family closet — passed down to you</div>`;
-  h+=CLOSET.map(item=>{
-    const claimed=state.claimed.includes(item.id), lost=state.lostFlip.includes(item.id), taken=claimed||lost;
-    let btn;
-    if(claimed)btn=`<button class="btn win" disabled>✓ Yours — kept in the family</button>`;
-    else if(lost)btn=`<button class="btn" disabled>${esc(item.rival)} won the flip 🪙</button>`;
-    else if(item.contested)btn=`<button class="btn cool" data-flip="${item.id}">🪙 Flip ${esc(item.rival)} for it</button>`;
-    else btn=`<button class="btn" data-claim="${item.id}">${item.offer==="free"?"Claim it":item.offer==="thanks"?"Claim & say thanks":("Chip in $"+item.price+" & claim")}</button>`;
-    return `<div class="card citem${taken?" taken":""}">
-      <div class="crow">
-        <div class="mp" style="--a:${item.colors[0]};--b:${item.colors[1]||item.colors[0]}">${garmentRender("cl"+item.id,item.sil,item.colors,item.metal,item.heri)}</div>
-        <div class="cmeta">
-          <div class="cname">${esc(item.name)} <span class="sz">${esc(item.size)}</span></div>
-          ${lineageHTML(item)}
-          <div class="cstory">${esc(item.story)}</div>
-          <div class="offerrow">${offerBadge(item)}</div>
-        </div>
-      </div>
-      ${btn}</div>`;
-  }).join("");
+  h+=pingStripHTML();
+  const fc=state.famCat||"All";
+  h+=`<div class="filters" style="margin:0 0 10px">${FAM_CATS.map(c=>`<button class="chip" data-fcat="${c}" aria-pressed="${c===fc}">${c}</button>`).join("")}</div>`;
+  const famShown=famItemsAll().filter(it=>fc==="All"||(it.cat||SIL_CAT[it.sil]||"Tops")===fc);
+  h+= famShown.length
+    ? `<div class="fgrid">${famShown.map(famCardHTML).join("")}</div>`
+    : `<div class="empty"><div class="big">🧺</div>Nothing under ${esc(fc)} yet.<br>List something from <b>Add my clothes</b>.</div>`;
+  h+=thanksExplainerHTML();
   $("#closetBox").innerHTML=h;
   $("#addItem").onclick=openAddItem;
   {const fm=$("#futureMirror");if(fm)fm.onclick=openFutureMirror;}
@@ -2563,8 +2581,10 @@ function renderCloset(){
   const bf=$("#buildFit");if(bf)bf.onclick=openBuildOutfit;
   $$("#closetBox .mini[data-it]").forEach(m=>m.onclick=()=>openItemActions((state.myCloset||[]).find(i=>i.id===m.dataset.it)));
   $$("#closetBox [data-rmout]").forEach(b=>b.onclick=()=>{state.myOutfits=state.myOutfits.filter(o=>o.id!==b.dataset.rmout);save();renderCloset();toast("Removed");});
-  $$("#closetBox [data-claim]").forEach(b=>b.onclick=()=>runClaim(CLOSET.find(i=>i.id===b.dataset.claim)));
-  $$("#closetBox [data-flip]").forEach(b=>b.onclick=()=>openCoin(CLOSET.find(i=>i.id===b.dataset.flip)));
+  $$("#closetBox [data-fcat]").forEach(b=>b.onclick=()=>{state.famCat=b.dataset.fcat;save();renderCloset();});
+  $$("#closetBox [data-fam]").forEach(c=>c.onclick=()=>{const it=famItem(c.dataset.fam);if(it)openFamItem(it);});
+  $$("#closetBox [data-thanks]").forEach(b=>b.onclick=e=>{e.stopPropagation();const it=famItem(b.dataset.thanks);if(it){state.itemThanks=state.itemThanks||{};state.itemThanks[it.id]=(state.itemThanks[it.id]||0)+1;save();renderCloset();toast(`Thanks sent for “${it.name}” 💛`);}});
+  bindPingButtons("#closetBox");
 }
 /* shrink a chosen photo to a small thumbnail so closet pics stay tiny
    (keeps localStorage + cloud save lean). Returns a JPEG data URL. */
@@ -2585,7 +2605,7 @@ function shrinkImage(file,max,cb){
 }
 /* add a piece you own — snap a real photo, or tag it by type */
 function openAddItem(){
-  let t="tee",col=ITEM_COLORS[0],photo=null;
+  let t="tee",col=ITEM_COLORS[0],photo=null,dest="mine",fcat=SIL_CAT.tee,foffer="free";
   const lab='font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--ink-dim);font-weight:900';
   const draw=()=>{const el=$("#itPrev");if(!el)return;
     el.innerHTML=photo
@@ -2602,15 +2622,47 @@ function openAddItem(){
     <div class="filters" id="itType">${ITEM_TYPES.map(([s,e,l])=>`<button class="chip" data-s="${s}" aria-pressed="${s===t}">${e} ${l}</button>`).join("")}</div>
     <div class="lab" style="${lab};margin:14px 0 6px">Colour <span style="text-transform:none;letter-spacing:0;font-weight:600">(used only if no photo)</span></div>
     <div class="swatchrow" id="itColor">${ITEM_COLORS.map((c,i)=>`<button class="swatch" data-c="${c}" aria-pressed="${i===0}" style="background:${c}"></button>`).join("")}</div>
+    <div class="lab" style="${lab};margin:14px 0 6px">Where's it going?</div>
+    <div class="filters" id="itDest"><button class="chip" data-d="mine" aria-pressed="true">👚 Just my closet</button><button class="chip" data-d="family" aria-pressed="false">🧺 List in the family closet</button></div>
+    <div id="itFam" style="display:none">
+      <input id="itSize" placeholder="Size — e.g. Fits you now / Adult M" maxlength="40" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:10px">
+      <div class="lab" style="${lab};margin:14px 0 6px">Category</div>
+      <div class="filters" id="itCat">${FAM_CATS.slice(1).map(c=>`<button class="chip" data-c="${c}" aria-pressed="false">${c}</button>`).join("")}</div>
+      <div class="lab" style="${lab};margin:14px 0 6px">How are you passing it on?</div>
+      <div class="filters" id="itOffer"><button class="chip" data-o="free" aria-pressed="true">🎁 Gift</button><button class="chip" data-o="thanks" aria-pressed="false">💛 Pay with thanks</button><button class="chip" data-o="sell" aria-pressed="false">🏷️ Sell</button></div>
+      <div id="itSell" style="display:none">
+        <input id="itPrice" type="number" min="1" max="999" placeholder="Price $ — half goes to a cause" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink)">
+        <input id="itCause" placeholder="Cause — e.g. the kids' clothing bank" maxlength="40" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:8px">
+        <p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">As always in this app: half the price goes to the cause you name. A grown-up handles any real money.</p>
+      </div>
+      <textarea id="itStory" rows="2" placeholder="Its story — who wore it, why it deserves a next life" maxlength="200" style="width:100%;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px;font:inherit;font-weight:600;resize:none;margin-top:10px"></textarea>
+    </div>
     <button class="btn" id="itAdd" style="margin-top:16px">Add to my closet</button>`;
   draw();
   $("#itPhoto").onclick=()=>$("#itFile").click();
   $("#itFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;toast("Adding photo…");shrinkImage(f,420,d=>{if(d){photo=d;$("#itPhoto").textContent="📸 Change photo";draw();}else toast("Couldn't read that photo 🙂");});};
-  $$("#itType .chip").forEach(b=>b.onclick=()=>{t=b.dataset.s;$$("#itType .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
+  const syncCat=()=>{$$("#itCat .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===fcat));};
+  $$("#itType .chip").forEach(b=>b.onclick=()=>{t=b.dataset.s;fcat=SIL_CAT[t]||"Tops";$$("#itType .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));syncCat();draw();});
+  $$("#itDest .chip").forEach(b=>b.onclick=()=>{dest=b.dataset.d;$$("#itDest .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#itFam").style.display=dest==="family"?"block":"none";$("#itAdd").textContent=dest==="family"?"List it in the family closet 🧺":"Add to my closet";});
+  $$("#itCat .chip").forEach(b=>b.onclick=()=>{fcat=b.dataset.c;syncCat();});
+  $$("#itOffer .chip").forEach(b=>b.onclick=()=>{foffer=b.dataset.o;$$("#itOffer .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#itSell").style.display=foffer==="sell"?"block":"none";});
+  syncCat();
   $$("#itColor .swatch").forEach(b=>b.onclick=()=>{col=b.dataset.c;$$("#itColor .swatch").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
   $("#itAdd").onclick=()=>{
     const name=($("#itName").value||"").trim();
     if(!name){toast("Name your piece 🙂");return;}
+    if(dest==="family"){
+      const price=foffer==="sell"?Math.max(1,parseInt($("#itPrice").value)||1):undefined;
+      const it={id:"f"+Date.now(),name:name.slice(0,40),sil:t,size:($("#itSize").value||"").trim().slice(0,40)||"One size",
+        colors:[col,shade(col,.4)],metal:"chrome",heri:false,
+        lineage:[myName()],giver:myName(),
+        story:($("#itStory").value||"").trim().slice(0,200)||"Ready for its next chapter.",
+        offer:foffer,cat:fcat,thanks:0,interested:[],photo:photo||null,when:Date.now()};
+      if(foffer==="sell"){it.price=price;it.cause=($("#itCause").value||"").trim().slice(0,40)||"a good cause";}
+      (state.famItems=state.famItems||[]).unshift(it);
+      save();computePings();closeSheet();renderCloset();toast("Listed in the family closet 🧺");
+      return;
+    }
     (state.myCloset=state.myCloset||[]).unshift({id:"i"+Date.now(),name:name.slice(0,40),sil:t,color:col,photo:photo||null,when:Date.now()});
     save();refreshQuests();closeSheet();renderCloset();toast("Added to your closet ✨");
   };
@@ -2741,6 +2793,185 @@ function openCoin(item){
       }
     },1150);
   };
+}
+
+/* ---------- Phase 2 port (from family-closet-phase2.html): grid + filters,
+   interest queue, dynamic coin flip, thanks counter, THANKS explainer,
+   and the wishlist -> closet ping loop. All local, one shared state. ---- */
+const FAM_CATS=["All","Outerwear","Tops","Bottoms","Dresses","Shoes","Accessories"];
+const SIL_CAT={jacket:"Outerwear",coat:"Outerwear",tee:"Tops",pants:"Bottoms",dress:"Dresses",shoe:"Shoes",cap:"Accessories"};
+function famItemsAll(){ return [...(state.famItems||[]), ...CLOSET]; }
+function famItem(id){ return famItemsAll().find(i=>i.id===id); }
+function myName(){ return (state.name||"").trim()||"You"; }
+function interestedOf(item){
+  const seed=item.interested||[];
+  const dyn=(state.interest&&state.interest[item.id])||[];
+  return [...new Set([...seed,...dyn])];
+}
+function thanksCount(item){ return (item.thanks||0)+((state.itemThanks&&state.itemThanks[item.id])||0); }
+function itemTaken(item){ return state.claimed.includes(item.id)||state.lostFlip.includes(item.id); }
+function famCardHTML(item){
+  const claimed=state.claimed.includes(item.id), taken=itemTaken(item);
+  const inter=interestedOf(item), tc=thanksCount(item);
+  const win=state.flipWinner&&state.flipWinner[item.id];
+  const media=item.photo
+    ? `<div class="mp" style="position:relative;overflow:hidden;--a:#222;--b:#111"><img src="${item.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`
+    : `<div class="mp" style="--a:${item.colors[0]};--b:${item.colors[1]||item.colors[0]}">${garmentRender("cl"+item.id,item.sil,item.colors,item.metal,item.heri)}</div>`;
+  const status= claimed?`<span class="offer free">✓ Yours</span>`
+    : taken?`<span class="offer flip">🪙 ${esc(win||item.rival||"Someone")} got it</span>`
+    : inter.length>=2?`<span class="offer flip">⚖️ Flip decides</span>`
+    : inter.length===1?`<span class="offer flip">🙋 ${inter[0]==="you"?"You want":esc(inter[0])+" wants"} it</span>`:"";
+  const pinged=(state.pings||[]).some(p=>p.itemId===item.id&&!p.seen);
+  return `<div class="fcard${taken?" taken":""}" data-fam="${item.id}">${media}
+    <div class="mn">${esc(item.name)}${pinged?" 🔔":""}</div>
+    <div class="fmeta">${esc(item.cat||SIL_CAT[item.sil]||"")} · ${esc(item.size||"")}</div>
+    <div class="offerrow">${offerPill(item)}${status}</div>
+    <div class="frow"><button class="thxbtn" data-thanks="${item.id}" aria-label="Say thanks for ${esc(item.name)}">♥ ${tc}</button><span class="fint">🙋 ${inter.length} in line</span></div>
+  </div>`;
+}
+function toggleInterest(item,forceIn){
+  state.interest=state.interest||{};
+  const cur=new Set(state.interest[item.id]||[]);
+  if(forceIn||!cur.has("you"))cur.add("you"); else cur.delete("you");
+  state.interest[item.id]=[...cur]; save();
+}
+function openFamItem(item){
+  if(!item)return;
+  const claimed=state.claimed.includes(item.id), lost=state.lostFlip.includes(item.id), taken=claimed||lost;
+  const inter=interestedOf(item), youIn=inter.includes("you"), others=inter.filter(n=>n!=="you");
+  const win=state.flipWinner&&state.flipWinner[item.id];
+  const media=item.photo
+    ? `<img src="${item.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : garmentRender("fi"+item.id,item.sil,item.colors,item.metal,item.heri);
+  let action="";
+  if(claimed)action=`<button class="btn win" disabled>✓ Yours — kept in the family</button>`;
+  else if(lost)action=`<button class="btn" disabled>${esc(win||item.rival||"Someone")} won the flip 🪙</button>`;
+  else if(others.length&&youIn)action=`<button class="btn cool" id="fiFlip">🪙 Flip for it — ${inter.length} in line</button>`;
+  else action=`<button class="btn" id="fiClaim">${item.offer==="free"?"Claim it":item.offer==="thanks"?"Claim & say thanks":("Chip in $"+item.price+" & claim")}</button>`;
+  $("#sheetPad").innerHTML=`<div class="claimwrap" style="text-align:left">
+    <div class="mp" style="width:148px;height:184px;margin:6px auto;border-radius:16px;position:relative;overflow:hidden;--a:${item.colors?item.colors[0]:"#333"};--b:${item.colors?(item.colors[1]||item.colors[0]):"#111"}">${media}</div>
+    <h2 style="margin:6px 0 2px;font-size:21px;text-align:center">${esc(item.name)}</h2>
+    <p style="color:var(--ink-soft);margin:0 0 6px;text-align:center">${esc(item.cat||SIL_CAT[item.sil]||"")} · ${esc(item.size||"")}</p>
+    ${lineageHTML(item)}
+    <div class="cstory" style="margin:8px 0">${esc(item.story||"")}</div>
+    <div class="offerrow">${offerBadge(item)}</div>
+    <div class="frow" style="margin:12px 0"><button class="thxbtn" id="fiThanks">♥ Thanks · ${thanksCount(item)}</button><span class="fint">🙋 ${inter.length?inter.map(n=>n==="you"?"you":esc(n)).join(", "):"no one in line yet"}</span></div>
+    ${taken?"":`<button class="btn alt" id="fiToggle" style="margin-bottom:10px">${youIn?"Step out of the line":"🙋 I'd love this — join the line"}</button>`}
+    ${action}</div>`;
+  openSheet();
+  const th=$("#fiThanks"); if(th)th.onclick=()=>{state.itemThanks=state.itemThanks||{};state.itemThanks[item.id]=(state.itemThanks[item.id]||0)+1;save();openFamItem(item);renderCloset();};
+  const tg=$("#fiToggle"); if(tg)tg.onclick=()=>{toggleInterest(item);openFamItem(item);renderCloset();};
+  const fl=$("#fiFlip"); if(fl)fl.onclick=()=>openCoinFlip(item);
+  const cl=$("#fiClaim"); if(cl)cl.onclick=()=>{ if(others.length&&!youIn){ toggleInterest(item,true); toast("You're in line — flip for it 🪙"); openFamItem(item); renderCloset(); } else runClaim(item); };
+}
+/* dynamic multi-claimant coin flip — the winner really takes the item:
+   lineage grows, the item leaves the available grid, losers are recorded. */
+function openCoinFlip(item){
+  const pool=interestedOf(item).slice();
+  if(!pool.includes("you"))pool.push("you");
+  $("#sheetPad").innerHTML=`<div class="claimwrap">
+    <div style="font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--ink-dim);text-transform:uppercase">Fair's fair</div>
+    <h2 style="margin:6px 0 4px;font-size:22px">${pool.length} people want this</h2>
+    <p style="color:var(--ink-soft);max-width:330px;margin:0 auto 6px">${pool.map(n=>n==="you"?"you":esc(n)).join(", ")} all want “${esc(item.name)}”. Flip the coin — it picks one of you, fair and square. The winner takes it home and joins its lineage.</p>
+    <div class="coin" id="coin">🪙</div>
+    <button class="btn cool" id="flipBtn">Flip the coin</button></div>`;
+  openSheet();
+  $("#flipBtn").onclick=()=>{
+    const coin=$("#coin"),btn=$("#flipBtn");btn.disabled=true;btn.textContent="Flipping…";
+    coin.classList.remove("spin");void coin.offsetWidth;coin.classList.add("spin");
+    const winner=pool[Math.floor(Math.random()*pool.length)];
+    setTimeout(()=>{
+      const h2=document.querySelector("#sheetPad .claimwrap h2");
+      state.flipWinner=state.flipWinner||{};
+      if(state.interest)delete state.interest[item.id];
+      if(winner==="you"){
+        state.flipWinner[item.id]=state.name||"You";
+        coin.textContent="😎";
+        if(h2)h2.textContent="The coin picked you!";
+        save();
+        btn.disabled=false;btn.className="btn win";btn.textContent=item.offer==="free"?"Claim it →":item.offer==="thanks"?"Say thanks & claim →":"Chip in & claim →";
+        btn.onclick=()=>runClaim(item);
+      }else{
+        state.flipWinner[item.id]=winner;
+        coin.textContent="😅";
+        if(h2)h2.textContent=`The coin picked ${winner}`;
+        if(!state.lostFlip.includes(item.id))state.lostFlip.push(item.id);
+        save();refreshQuests();
+        btn.disabled=false;btn.className="btn alt";btn.textContent="Fair enough →";
+        btn.onclick=()=>{closeSheet();renderCloset();};
+      }
+      renderCloset();
+    },1150);
+  };
+}
+function thanksExplainerHTML(){
+  const rows=[
+    ["🎲","Fair by chance","Two people want the same thing? A coin flip decides — not who's fastest, richest or loudest."],
+    ["💛","“Thanks” is the currency","You don't collect likes here. You give and receive thanks — gratitude, both ways. Tap ♥ on any piece to say it."],
+    ["🧵","History lives in the clothes","Every piece carries its lineage — who wore it before you. A jacket with a story beats a new one."],
+    ["🤝","Honest about money","Most of this is free or gifted. When something sells here, half the price goes to the cause named on the piece — and a grown-up handles any real money, never kids."],
+    ["📦","Pass it on, or pass it forward","Outgrown something? List it in the family closet from Add my clothes. Posting to far-away family is kept at cost — a grown-up books it."],
+    ["🎁","Donate the long-runners","Something that's circulated for ages can go in a THANKS box to a local cause you choose — a real list, not just the big drop-off bin."]
+  ];
+  return `<div class="lab" style="margin:22px 0 10px">💛 How THANKS works</div>`+rows.map(x=>`<div class="know" style="margin-bottom:6px"><b>${x[0]} ${x[1]}</b><br><span style="color:var(--ink-soft)">${x[2]}</span></div>`).join("");
+}
+/* ---- the ping loop: when a closet item matches a saved/pinned look, the
+   wishlist owner gets an in-app ping (badge + strip). Local only — a static
+   PWA has no push channel, and the UI says so honestly. ---- */
+const PING_STOP=new Set(["with","your","look","looks","style","that","this","from","into","over","made","worn","soft"]);
+function pingTokens(add){ const t=new Set(); const put=s=>(s||"").toLowerCase().split(/[^a-z0-9]+/).forEach(w=>{if(w.length>=4&&!PING_STOP.has(w))t.add(w);}); add(put); return t; }
+function lookTokens(l){ return pingTokens(put=>{ put(l.name); put(l.cat); (l.vibes||[]).forEach(put); (l.pieces||[]).forEach(p=>put(p[1])); }); }
+function itemTokens(it){ return pingTokens(put=>{ put(it.name); put(it.cat); put(it.story); put({tee:"tee shirt top",jacket:"jacket coat",coat:"coat jacket fleece",pants:"pants jeans trousers denim",dress:"dress skirt",shoe:"shoes boots sneakers",cap:"cap hat toque"}[it.sil]||""); }); }
+function wishLookIds(){ const s2=new Set(state.saved||[]); (state.boards||[]).forEach(b=>(b.pins||[]).forEach(id=>s2.add(id))); return [...s2]; }
+function pingMatches(){
+  const out=[];
+  const looks=wishLookIds().map(id=>LOOKS.find(l=>l.id===id)).filter(Boolean);
+  if(!looks.length)return out;
+  for(const it of famItemsAll()){
+    if(itemTaken(it))continue;
+    if(it.giver&&it.giver===myName())continue; /* you listed it — no ping needed */
+    for(const l of looks){
+      const lt=[...lookTokens(l)], tt=[...itemTokens(it)];
+      let hit=lt.some(a=>tt.some(b=>a===b||(a.length>=4&&b.startsWith(a))||(b.length>=4&&a.startsWith(b))));
+      if(!hit&&(l.sil===it.sil||(l.pieces||[]).some(p=>(p[1]||"").toLowerCase().includes(it.sil))))hit=true;
+      if(hit)out.push({lookId:l.id,lookName:l.name,itemId:it.id,itemName:it.name});
+    }
+  }
+  return out;
+}
+function computePings(saveIt){
+  if(!state.pings)state.pings=[];
+  const matches=pingMatches();
+  const known=new Set(state.pings.map(p=>p.lookId+">"+p.itemId));
+  let changed=false;
+  for(const m of matches){ const k=m.lookId+">"+m.itemId; if(!known.has(k)){ state.pings.unshift(Object.assign({id:"p"+Date.now()+Math.floor(Math.random()*999),when:Date.now(),seen:false},m)); changed=true; } }
+  const before=state.pings.length;
+  state.pings=state.pings.filter(p=>{ const it=famItem(p.itemId); return it&&!itemTaken(it); });
+  if(state.pings.length!==before)changed=true;
+  if(changed&&saveIt!==false)save();
+  return matches;
+}
+function unseenPings(){ return (state.pings||[]).filter(p=>!p.seen); }
+function updatePingBadges(){
+  const n=unseenPings().length;
+  $$("nav.tabs button").forEach(b=>{
+    let bd=b.querySelector(".pingbadge");
+    const show=(b.dataset.go==="closet"||b.dataset.go==="board")&&n>0;
+    if(show){ if(!bd){bd=document.createElement("span");bd.className="pingbadge";b.appendChild(bd);} bd.textContent=n; }
+    else if(bd)bd.remove();
+  });
+}
+function pingStripHTML(){
+  const ps=state.pings||[]; if(!ps.length)return "";
+  return `<div class="pingstrip"><div class="lab" style="margin:0 0 6px">🔔 On your wishlist — and in the closet</div>${ps.slice(0,4).map(p=>`<button class="btn ${p.seen?"alt":"cool"}" data-ping="${p.id}" style="margin-bottom:8px">✨ “${esc(p.lookName)}” → ${esc(p.itemName)} is in the Family Closet${p.seen?"":" · NEW"}</button>`).join("")}<div style="font-size:12px;color:var(--ink-soft)">Pings live inside the app only — no notifications, no strangers. When something you saved shows up in the family closet, it lands here.</div></div>`;
+}
+function bindPingButtons(scope){
+  $$((scope||"")+" [data-ping]").forEach(b=>b.onclick=()=>{
+    const p=(state.pings||[]).find(x=>x.id===b.dataset.ping); if(!p)return;
+    p.seen=true; save(); updatePingBadges();
+    go("closet");
+    const it=famItem(p.itemId); if(it)setTimeout(()=>openFamItem(it),60);
+  });
 }
 
 /* ---------- avatar ---------- */
@@ -3459,6 +3690,7 @@ function openBulkAdd(){
   };
   openSheet();
 }
+computePings(false); updatePingBadges();
 if(!localStorage.getItem("fo_welcomed")){ ensurePeople(); setTimeout(openSetup,350); }
 
 /* ---------- install hint (Add to Home Screen) ---------- */
