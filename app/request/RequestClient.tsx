@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { getItemsByIds, priceTeaser } from "@/lib/inventory";
+import { priceTeaser } from "@/lib/inventory";
+import { resolveListingsByIds } from "@/lib/listings";
 import { ItemPlaceholder } from "@/components/ItemPlaceholder";
 import { RentalRequestForm } from "@/components/forms/RentalRequestForm";
 import { TapeLabel } from "@/components/TapeLabel";
@@ -13,8 +14,12 @@ export function RequestClient() {
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
 
-  const items = hydrated ? getItemsByIds(ids) : [];
+  // Ids resolve across all four worlds: props from the archive, plus
+  // wardrobe, cars, and locations listings.
+  const resolved = hydrated ? resolveListingsByIds(ids) : [];
+  const items = resolved.map((r) => r.item);
   const selected = items.map((i) => ({ id: i.id, title: i.title }));
+  const hrefById = new Map(resolved.map((r) => [r.item.id, r.href]));
 
   return (
     <div className="form-wrap">
@@ -31,12 +36,23 @@ export function RequestClient() {
             <div className="empty">
               <h3>No objects selected yet.</h3>
               <p>
-                Add objects from the{" "}
+                Add from{" "}
                 <Link href="/archive" className="hot">
-                  archive
-                </Link>{" "}
-                — or send a general rental request below and describe what you
-                need in the notes.
+                  Props
+                </Link>
+                ,{" "}
+                <Link href="/wardrobe" className="hot">
+                  Wardrobe
+                </Link>
+                ,{" "}
+                <Link href="/cars" className="hot">
+                  Cars
+                </Link>
+                , or{" "}
+                <Link href="/locations" className="hot">
+                  Locations
+                </Link>
+                , or send a general request below.
               </p>
             </div>
           ) : (
@@ -44,7 +60,7 @@ export function RequestClient() {
               <div className="cart-list">
                 {items.map((item) => (
                   <div key={item.id} className="cart-row">
-                    <Link href={`/archive/${item.slug}`} className="cart-row__thumb">
+                    <Link href={hrefById.get(item.id) ?? `/archive/${item.slug}`} className="cart-row__thumb">
                       {item.images.length > 0 ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={item.images[0]} alt={item.title} />
@@ -53,7 +69,7 @@ export function RequestClient() {
                       )}
                     </Link>
                     <div className="cart-row__info">
-                      <Link href={`/archive/${item.slug}`} className="cart-row__title">
+                      <Link href={hrefById.get(item.id) ?? `/archive/${item.slug}`} className="cart-row__title">
                         {item.title}
                       </Link>
                       <div className="cart-row__meta">

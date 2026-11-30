@@ -646,6 +646,109 @@ h4 {
 .cat-tile__arrow {
   color: var(--muted);
 }
+/* ---------- World entry tiles + zero-listing entry ---------- */
+
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+@media (max-width: 720px) {
+  .world-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.world-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--text);
+}
+.world-tile__media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.world-tile__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+.world-tile:hover .world-tile__media {
+  border-color: var(--accent);
+}
+.world-tile:hover .world-tile__media img {
+  transform: scale(1.03);
+}
+.world-tile__label {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.world-tile:hover .world-tile__label {
+  color: var(--accent);
+}
+
+.world-empty {
+  padding: 40px 0 72px;
+}
+.world-empty__media {
+  height: min(54vh, 540px);
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.world-empty__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.world-empty__title {
+  margin: 26px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.page-head--world h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- Image hero (home) ---------- */
+
+.hero--image {
+  position: relative;
+  height: min(80vh, 760px);
+  overflow: hidden;
+  background: var(--panel);
+}
+.hero--image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero__wordmark {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  font-weight: 800;
+  font-size: clamp(44px, 9vw, 110px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+.world-empty__line {
+  color: var(--muted);
+  margin: 0 0 22px;
+}
 
 /* ---------- Item grid + card ---------- */
 

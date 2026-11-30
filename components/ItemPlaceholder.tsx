@@ -215,6 +215,31 @@ function glyph(category: string): ReactNode {
           <line x1="116" y1="160" x2="204" y2="160" />
         </>
       );
+    case "Wardrobe":
+      return (
+        <>
+          <path d="M160 66c8 0 12 6 12 11 0 6-5 8-12 11" />
+          <path d="M160 88 L104 138 a10 10 0 0 0 7 17 h98 a10 10 0 0 0 7-17 L160 88" />
+        </>
+      );
+    case "Cars":
+      return (
+        <>
+          <path d="M104 148 L112 118 a10 10 0 0 1 10-8 h10 l14-22 a12 12 0 0 1 10-6 h28 a12 12 0 0 1 10 6 l14 22 h6 a10 10 0 0 1 10 8 l8 30" />
+          <line x1="100" y1="148" x2="220" y2="148" />
+          <circle cx="126" cy="152" r="11" />
+          <circle cx="194" cy="152" r="11" />
+          <line x1="137" y1="152" x2="183" y2="152" />
+        </>
+      );
+    case "Locations":
+      return (
+        <>
+          <path d="M160 66 c-22 0-34 15-34 30 0 22 34 52 34 52 s34-30 34-52 c0-15-12-30-34-30 z" />
+          <circle cx="160" cy="98" r="12" />
+          <line x1="118" y1="182" x2="202" y2="182" />
+        </>
+      );
     default:
       return (
         <>

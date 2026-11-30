@@ -36,6 +36,65 @@ export interface InventoryItem {
   featured?: boolean;
 }
 
+/**
+ * The three listing worlds added alongside the props archive. Each extends
+ * the shared InventoryItem shape with its own fields, so cards, pricing, and
+ * the inquiry cart work the same way for every world.
+ *
+ * `draft: true` marks a schema-only example entry in a data file. Drafts are
+ * filtered out in lib/listings.ts and never reach a public page.
+ */
+export interface WardrobeItem extends InventoryItem {
+  kind: "wardrobe";
+  /** Available sizes, e.g. ["S", "M", "L"] or ["38", "40"]. Empty = unlisted. */
+  sizes: string[];
+  /** How many matching pieces are on the rail. null = unlisted. */
+  quantity: number | null;
+  /** Style descriptor, alongside `era`, e.g. "evening", "uniform", "street". */
+  style: string;
+  /** Cleaning terms for the rental, e.g. who cleans and any cleaning fee note. */
+  cleaning_note: string;
+  draft?: boolean;
+}
+
+export interface CarItem extends InventoryItem {
+  kind: "car";
+  /** Model year. null = unlisted. */
+  year: number | null;
+  make: string;
+  model: string;
+  colour: string;
+  /** "running", "static", or "both". Empty string = unlisted. */
+  running: "running" | "static" | "both" | "";
+  /** Driver terms, e.g. owner drives, renter drives, driver supplied. */
+  driver_note: string;
+  /** Delivery and pickup terms for the vehicle. */
+  delivery_note: string;
+  draft?: boolean;
+}
+
+export interface LocationItem extends InventoryItem {
+  kind: "location";
+  /** Neighbourhood or area, kept general for public listings. */
+  neighbourhood: string;
+  /** Standing or seated capacity. null = unlisted. */
+  capacity: number | null;
+  /** Access and load in notes. */
+  access_note: string;
+  /** Power supply notes. */
+  power_note: string;
+  /** Parking notes. */
+  parking_note: string;
+  /** Hours the space can be used. */
+  hours_note: string;
+  /** Restrictions, e.g. noise, occupancy, or use limits. */
+  restrictions_note: string;
+  draft?: boolean;
+}
+
+/** Any listing from any of the four worlds, props included. */
+export type AnyListing = InventoryItem | WardrobeItem | CarItem | LocationItem;
+
 export type InquiryKind = "rental" | "consult" | "sourcing";
 
 export interface InquiryPayload {

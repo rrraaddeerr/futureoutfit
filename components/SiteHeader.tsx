@@ -22,7 +22,10 @@ function useGuestLabel(): string | null {
 }
 
 const NAV = [
-  { href: "/archive", label: "Archive" },
+  { href: "/archive", label: "Props" },
+  { href: "/wardrobe", label: "Wardrobe" },
+  { href: "/cars", label: "Cars" },
+  { href: "/locations", label: "Locations" },
   { href: "/consult", label: "Consult" },
   { href: "/source", label: "Source" },
   { href: "/about", label: "About" },
