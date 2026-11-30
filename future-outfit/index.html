@@ -834,6 +834,18 @@
   .pingbadge{position:absolute;top:2px;right:4px;min-width:19px;height:19px;border-radius:999px;background:var(--grad);
     color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 5px;z-index:2}
   .pingstrip{margin:0 0 14px}
+  /* ---- Outfit Builder v2: visual preview ---- */
+  .oprev{display:flex;flex-wrap:wrap;gap:8px}
+  .oprev .opiece{width:62px;text-align:center}
+  .oprev .opiece .mp{aspect-ratio:4/5;border-radius:12px;position:relative;overflow:hidden;display:grid;place-items:center}
+  .oprev .opiece .onm{font-size:10px;font-weight:700;margin-top:4px;line-height:1.25}
+  .oprev.large{gap:12px}
+  .oprev.large .opiece{width:102px}
+  .oprev.large .opiece .onm{font-size:12px}
+  .opiece.gone .mp{border:1px dashed var(--line)}
+  .boTile.sel{outline:2px solid var(--cyan);outline-offset:2px}
+  .selbadge{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--grad);
+    color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center;z-index:5}
 </style>
 
 <style>
@@ -2559,7 +2571,7 @@ function renderCloset(){
     : `<button class="btn cool" id="addItemEmpty" style="margin-bottom:10px">📸 Snap my first piece</button>
        <div class="empty"><div class="big">👚</div>Your closet's empty.<br>Snap photos of the clothes you actually own to start.</div>`;
   if(outfits.length){
-    h+=`<div class="lab" style="margin:16px 0 8px">My outfits</div>`+outfits.map(o=>`<div class="card" style="padding:12px 14px;margin-bottom:8px"><b>${esc(o.name)}</b><div class="vibes" style="margin-top:8px">${o.items.map(id=>{const it=mine.find(x=>x.id===id);return it?`<span class="vibe">${silEmoji(it.sil)} ${esc(it.name)}</span>`:"";}).join("")}</div><button class="btn alt" data-rmout="${o.id}" style="margin-top:10px">Remove</button></div>`).join("");
+    h+=`<div class="lab" style="margin:16px 0 8px">My outfits</div>`+outfits.map(o=>`<div class="card" data-outfit="${o.id}" style="padding:12px 14px;margin-bottom:8px;cursor:pointer"><b>${esc(o.name)}</b><div style="margin-top:8px">${outfitPreviewHTML(o.items)}</div><button class="btn alt" data-rmout="${o.id}" style="margin-top:10px">Remove</button></div>`).join("");
   }
   if(passed.length){
     h+=`<div class="lab" style="margin:16px 0 8px">Passed on 💛</div>`+passed.map(it=>{const z=zoneOf(it.passRegion);const local=!it.passRegion||it.passRegion==="home";return `<div class="know" style="margin-bottom:6px">${silEmoji(it.sil)} ${esc(it.name)} → <b>${esc(it.passedTo)}</b> ${z.flag}${local?"":` <span style="color:var(--ink-soft)">· ${esc(it.passShip||"a grown-up posts it")}</span>`}</div>`;}).join("");
@@ -2580,7 +2592,8 @@ function renderCloset(){
   const ae=$("#addItemEmpty");if(ae)ae.onclick=openAddItem;
   const bf=$("#buildFit");if(bf)bf.onclick=openBuildOutfit;
   $$("#closetBox .mini[data-it]").forEach(m=>m.onclick=()=>openItemActions((state.myCloset||[]).find(i=>i.id===m.dataset.it)));
-  $$("#closetBox [data-rmout]").forEach(b=>b.onclick=()=>{state.myOutfits=state.myOutfits.filter(o=>o.id!==b.dataset.rmout);save();renderCloset();toast("Removed");});
+  $$("#closetBox [data-rmout]").forEach(b=>b.onclick=e=>{e.stopPropagation();state.myOutfits=state.myOutfits.filter(o=>o.id!==b.dataset.rmout);save();renderCloset();toast("Removed");});
+  $$("#closetBox [data-outfit]").forEach(c=>c.onclick=()=>openOutfitView(c.dataset.outfit));
   $$("#closetBox [data-fcat]").forEach(b=>b.onclick=()=>{state.famCat=b.dataset.fcat;save();renderCloset();});
   $$("#closetBox [data-fam]").forEach(c=>c.onclick=()=>{const it=famItem(c.dataset.fam);if(it)openFamItem(it);});
   $$("#closetBox [data-thanks]").forEach(b=>b.onclick=e=>{e.stopPropagation();const it=famItem(b.dataset.thanks);if(it){state.itemThanks=state.itemThanks||{};state.itemThanks[it.id]=(state.itemThanks[it.id]||0)+1;save();renderCloset();toast(`Thanks sent for “${it.name}” 💛`);}});
@@ -2721,23 +2734,120 @@ function openPassItem(item){
     toast(est.local?`Passed to ${pick.name.split(" ")[0]} 💛 +5⭐`:`Passed to ${pick.name.split(" ")[0]} ${est.zone.flag} — a grown-up will post it 💛 +5⭐`);
   };
 }
-/* combine your pieces into a named outfit */
-function openBuildOutfit(){
-  const active=(state.myCloset||[]).filter(i=>!i.passedTo);
+/* ---- Outfit Builder v2: visual preview, three build sources ----
+   Piece refs stored in myOutfits items:
+   - "own:<id>"  a piece from state.myCloset
+   - "fam:<id>"  a family closet item (state.famItems or the CLOSET seeds)
+   - "look:<id>" a saved catalogue look, entering as one visual piece
+   The prefixes keep the three id spaces apart, so a fam id can never be
+   read as a look id or a closet id. Legacy v1 outfits store bare closet
+   ids with no prefix: a bare id resolves own first, then family, then
+   look, so every old outfit loads and renders with zero data loss.
+   New saves always write the prefixed form. */
+const OUTFIT_ORDER={jacket:0,coat:0,tee:1,pants:2,dress:3,shoe:4,cap:5};
+const FAM_CAT_ORDER={Outerwear:0,Tops:1,Bottoms:2,Dresses:3,Shoes:4,Accessories:5};
+function famItemMP(it,key){
+  if(it.photo)return `<div class="mp" style="position:relative;overflow:hidden;--a:#222;--b:#111"><img src="${it.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`;
+  return `<div class="mp" style="--a:${it.colors[0]};--b:${it.colors[1]||it.colors[0]}">${garmentRender(key+it.id,it.sil,it.colors,it.metal,it.heri)}</div>`;
+}
+function lookMP(l){
+  return `<div class="mp" style="--a:${l.colors[0]};--b:${l.colors[1]||l.colors[0]}">${lookArt(l)}</div>`;
+}
+function outfitPiece(ref){
+  let kind=null,id=ref;
+  const m=/^(own|fam|look):(.+)$/.exec(ref||"");
+  if(m){kind=m[1];id=m[2];}
+  const tryOwn=()=>{const it=(state.myCloset||[]).find(x=>x.id===id);return it?{ref:"own:"+id,kind:"own",id,name:it.name,sil:it.sil,passed:!!it.passedTo,mp:k=>myItemMP(it,k)}:null;};
+  const tryFam=()=>{const it=famItem(id);return it?{ref:"fam:"+id,kind:"fam",id,name:it.name,sil:it.sil,mp:k=>famItemMP(it,k)}:null;};
+  const tryLook=()=>{const l=LOOKS.find(x=>x.id===id);return l?{ref:"look:"+id,kind:"look",id,name:l.name,sil:l.sil||ART_SIL[l.id],mp:()=>lookMP(l)}:null;};
+  let p=null;
+  if(kind==="own")p=tryOwn();
+  else if(kind==="fam")p=tryFam();
+  else if(kind==="look")p=tryLook();
+  else p=tryOwn()||tryFam()||tryLook();
+  if(p){p.missing=false;return p;}
+  return {ref:ref,kind:kind||"own",id,name:"Gone",sil:null,missing:true,passed:false,mp:()=>`<div class="mp" style="display:grid;place-items:center;font-size:30px">❔</div>`};
+}
+function outfitRank(p){
+  if(p.kind==="fam"){const it=famItem(p.id);const r=FAM_CAT_ORDER[it?(it.cat||SIL_CAT[it.sil]):""];if(r!=null)return r;}
+  const r=OUTFIT_ORDER[p.sil];
+  return r!=null?r:6;
+}
+function outfitPieces(refs){
+  return (refs||[]).map(outfitPiece).map((p,i)=>[outfitRank(p),i,p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+}
+function outfitPreviewHTML(refs,large){
+  const ps=outfitPieces(refs);
+  if(!ps.length)return `<div class="empty"><div class="big">🧩</div>Nothing picked yet.<br>Tap pieces to build your outfit.</div>`;
+  return `<div class="oprev${large?" large":""}">${ps.map(p=>`<div class="opiece${p.missing?" gone":""}">${p.mp("ov")}<div class="onm">${p.missing?"Gone":esc(p.name)+(p.passed?" · passed on":"")}</div></div>`).join("")}</div>`;
+}
+/* combine pieces into a named outfit, from your closet, the family
+   closet, and your saved looks. Pass an outfit id to edit it instead. */
+function openBuildOutfit(editId){
+  const editing=editId?(state.myOutfits||[]).find(o=>o.id===editId):null;
   const sel=new Set();
-  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">Build an outfit 🧩</h2>
-    <p style="color:var(--ink-soft);margin:6px 0 10px">Tap pieces to combine them, then name your outfit.</p>
-    <div class="grid" id="boGrid">${active.map(it=>`<div class="mini" data-it="${it.id}" style="cursor:pointer">${myItemMP(it,"bo")}<div class="mn">${esc(it.name)}</div></div>`).join("")}</div>
-    <input id="boName" placeholder="Name it — e.g. Skate day" maxlength="32" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:12px">
-    <button class="btn" id="boSave" style="margin-top:12px">Save outfit</button>`;
+  if(editing)(editing.items||[]).forEach(r=>{const p=outfitPiece(r);if(!p.missing)sel.add(p.ref);});
+  const own=(state.myCloset||[]).filter(i=>!i.passedTo).map(it=>outfitPiece("own:"+it.id));
+  const fam=famItemsAll().map(it=>outfitPiece("fam:"+it.id));
+  const looks=(state.saved||[]).map(id=>LOOKS.find(x=>x.id===id)).filter(Boolean).map(l=>outfitPiece("look:"+l.id));
+  const tile=p=>`<div class="mini boTile${sel.has(p.ref)?" sel":""}" data-ref="${p.ref}" role="button" aria-pressed="${sel.has(p.ref)}" style="cursor:pointer">${p.mp("bo")}<div class="mn">${esc(p.name)}</div>${sel.has(p.ref)?`<span class="selbadge">✓</span>`:""}</div>`;
+  const grid=(arr,empty)=>arr.length?`<div class="grid">${arr.map(tile).join("")}</div>`:`<div class="empty"><div class="big">👀</div>${empty}</div>`;
+  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">${editing?"Edit outfit":"Build an outfit"} 🧩</h2>
+    <p style="color:var(--ink-soft);margin:6px 0 10px">Tap pieces. Watch your outfit come together.</p>
+    <div class="lab" style="margin:10px 0 6px">Your outfit so far</div>
+    <div id="boPrev"></div>
+    <div id="boCount" style="font-weight:800;margin-top:8px"></div>
+    <div class="lab" style="margin:16px 0 6px">👚 Your closet</div>
+    ${grid(own,`Nothing of your own yet.<br>Add clothes with <b>Add my clothes</b>.`)}
+    <div class="lab" style="margin:16px 0 6px">🧺 Family closet</div>
+    ${grid(fam,`Nothing here yet.`)}
+    <div class="lab" style="margin:16px 0 6px">✨ Saved looks</div>
+    ${grid(looks,`No saved looks yet.<br>Tap 🤍 on a look in Discover.`)}
+    <input id="boName" placeholder="Name it - e.g. Skate day" maxlength="32" value="${editing?esc(editing.name):""}" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:14px">
+    <button class="btn" id="boSave" style="margin-top:12px">Save outfit</button>
+    <p id="boHint" style="color:var(--ink-soft);font-size:13px;margin:8px 0 0"></p>`;
   openSheet();
-  $$("#boGrid .mini").forEach(m=>m.onclick=()=>{const id=m.dataset.it;if(sel.has(id)){sel.delete(id);m.style.outline="";}else{sel.add(id);m.style.outline="2px solid var(--cyan)";m.style.outlineOffset="2px";}});
+  const drawPrev=()=>{
+    $("#boPrev").innerHTML=outfitPreviewHTML([...sel]);
+    $("#boCount").textContent=sel.size?`${sel.size} piece${sel.size===1?"":"s"} picked`:"";
+    $("#boHint").textContent=sel.size<2?"Pick at least 2 pieces to save your outfit.":"";
+  };
+  drawPrev();
+  $$("#sheetPad .boTile").forEach(m=>m.onclick=()=>{
+    const ref=m.dataset.ref;
+    const on=!sel.has(ref);
+    if(on)sel.add(ref);else sel.delete(ref);
+    m.classList.toggle("sel",on);
+    m.setAttribute("aria-pressed",on);
+    let b=m.querySelector(".selbadge");
+    if(on&&!b){b=document.createElement("span");b.className="selbadge";b.textContent="✓";m.appendChild(b);}
+    if(!on&&b)b.remove();
+    drawPrev();
+  });
   $("#boSave").onclick=()=>{
     if(sel.size<2){toast("Pick at least 2 pieces 🙂");return;}
     const name=($("#boName").value||"").trim()||"My outfit";
+    if(editing){
+      editing.name=name.slice(0,32);editing.items=[...sel];editing.when=Date.now();
+      save();refreshQuests();renderCloset();openOutfitView(editing.id);toast("Outfit saved 🧩");
+      return;
+    }
     (state.myOutfits=state.myOutfits||[]).unshift({id:"o"+Date.now(),name:name.slice(0,32),items:[...sel],when:Date.now()});
     save();refreshQuests();closeSheet();renderCloset();toast("Outfit saved 🧩");
   };
+}
+/* tap a saved outfit: see the whole outfit, big */
+function openOutfitView(id){
+  const o=(state.myOutfits||[]).find(x=>x.id===id);
+  if(!o)return;
+  const ps=outfitPieces(o.items);
+  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">${esc(o.name)} 🧩</h2>
+    <div style="margin-top:12px">${outfitPreviewHTML(o.items,true)}</div>
+    <div style="margin-top:14px">${ps.map(p=>`<div class="know" style="margin-bottom:6px">${p.missing?`❔ <b>Gone</b> - this piece is not here any more`:`${silEmoji(p.sil)} ${esc(p.name)}${p.passed?" · passed on":""}`}</div>`).join("")}</div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" id="ovEdit">✏️ Edit outfit</button><button class="btn alt" id="ovRemove">Remove</button></div>`;
+  openSheet();
+  $("#ovEdit").onclick=()=>openBuildOutfit(o.id);
+  $("#ovRemove").onclick=()=>{state.myOutfits=state.myOutfits.filter(x=>x.id!==o.id);save();closeSheet();renderCloset();toast("Removed");};
 }
 function finalizeClaim(item){if(!state.claimed.includes(item.id))state.claimed.push(item.id);save();refreshQuests();renderCloset();}
 function runClaim(item){if(item.offer==="free"){finalizeClaim(item);toast("It's yours — kept in the family ✨");}else if(item.offer==="thanks")openThanks(item);else openSell(item);}

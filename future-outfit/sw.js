@@ -1,7 +1,7 @@
 /* Future Outfit service worker — offline-capable app shell.
    Relative URLs so it works under a project-page base path.
    Bump CACHE to ship an update. */
-const CACHE = "fo-v5";
+const CACHE = "fo-v6";
 const SHELL = [
   "./",
   "./index.html",
