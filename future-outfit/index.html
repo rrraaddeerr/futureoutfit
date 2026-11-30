@@ -816,6 +816,39 @@
 <div class="toast" id="toast"></div>
 
 <style>
+  /* ---- Phase 2 family closet grid + ping badges ---- */
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:720px){.fgrid{grid-template-columns:1fr 1fr 1fr}}
+  .fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;
+    -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+  .fcard:active{transform:scale(.985)}
+  .fcard.taken{opacity:.6}
+  .fcard .mp{border-radius:14px;aspect-ratio:4/5}
+  .fcard .mn{font-weight:800;font-size:14px;margin-top:8px;line-height:1.25}
+  .fmeta{color:var(--ink-dim);font-size:12px;margin-top:2px}
+  .frow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .thxbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--pink);border-radius:999px;
+    padding:5px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .fint{font-size:12px;color:var(--ink-soft);font-weight:700}
+  nav.tabs button{position:relative}
+  .pingbadge{position:absolute;top:2px;right:4px;min-width:19px;height:19px;border-radius:999px;background:var(--grad);
+    color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 5px;z-index:2}
+  .pingstrip{margin:0 0 14px}
+  /* ---- Outfit Builder v2: visual preview ---- */
+  .oprev{display:flex;flex-wrap:wrap;gap:8px}
+  .oprev .opiece{width:62px;text-align:center}
+  .oprev .opiece .mp{aspect-ratio:4/5;border-radius:12px;position:relative;overflow:hidden;display:grid;place-items:center}
+  .oprev .opiece .onm{font-size:10px;font-weight:700;margin-top:4px;line-height:1.25}
+  .oprev.large{gap:12px}
+  .oprev.large .opiece{width:102px}
+  .oprev.large .opiece .onm{font-size:12px}
+  .opiece.gone .mp{border:1px dashed var(--line)}
+  .boTile.sel{outline:2px solid var(--cyan);outline-offset:2px}
+  .selbadge{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--grad);
+    color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center;z-index:5}
+</style>
+
+<style>
   /* ---- look page + boards ---- */
   .backbar{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
     color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:13px;padding:10px 15px;cursor:pointer;margin:2px 0 14px}
@@ -1016,7 +1049,7 @@ const LOOKS=[
    era_note:"Western wear was built for real cowboys — tough denim, snap buttons and boots made for stirrups. Every detail had a job before it became a style.",
    colors:["#6b4a2a","#3a557a","#caa56a"],color_note:"Saddle brown, work-shirt blue and tan leather — colours of dust and big skies.",
    where:["thrift","secondhand"],care:"Condition leather so it softens instead of cracking.",movement:"western"},
-  {id:"l20",name:"Skate Core",emoji:"🛹",img:null,era:"’90s–now",cat:"Street",heri:false,sil:"tee",metal:"chrome",
+  {id:"l20",name:"Skate Core",emoji:"🛹",img:"looks/l20.jpg",era:"’90s–now",cat:"Street",heri:false,sil:"tee",metal:"chrome",
    vibes:["loose","durable","fun"],
    pieces:[["👕","Boxy skate tee","Room to move, art on the back"],["👖","Loose carpenter pants","Hammer loop, takes a beating"],["🧦","Striped tube socks","Pulled up high"],["👟","Flat skate shoes","Grippy, padded, scuffed"]],
    era_note:"Skate style is built to survive falls — loose, padded, durable and covered in skate-brand art. Comfort and toughness first, always.",
@@ -1119,6 +1152,72 @@ const LAUNDRY=[
   [L_CIRC,"Circle","Take it to a dry cleaner — a grown-up job, not a home wash."],
 ];
 
+/* ---- Care Tools: symbol variants, drawn in the same stroke style ----
+   dots = heat, lines underneath = gentle, X = do not. */
+const _svgW=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'+i+'</svg>';
+const _tub='<path d="M3 9 L6 6.5 H18 L21 9 V16 a3 3 0 0 1-3 3 H6 a3 3 0 0 1-3-3 Z"/><path d="M4 10.5 q2 1.4 4 0 t4 0 4 0 4 0"/>';
+const _dots=(ys,xs)=>xs.map(x=>'<circle cx="'+x+'" cy="'+ys+'" r="1.25" fill="currentColor" stroke="none"/>').join("");
+const _tri='<path d="M12 4 L21 19 H3 Z"/>';
+const _dryB='<rect x="4" y="5" width="16" height="14" rx="1.5"/><circle cx="12" cy="12" r="4"/>';
+const _ironB='<path d="M4 16 L6 10 H18 a2 2 0 0 1 2 2 v4 Z"/><path d="M4 18 H20"/>';
+const _x='<path d="M5 5 L19 19 M19 5 L5 19" stroke-width="1.7"/>';
+const SYMBOLS=[
+ {g:"Wash",gl:_svgW(_tub),n:"Machine wash",m:"Machine wash is OK.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[12])),n:"Wash cold",m:"One dot: wash cold, gentle on colours.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[10.5,13.5])),n:"Wash warm",m:"Two dots: wash warm.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[9,12,15])),n:"Wash hot",m:"Three dots: wash hot. Whites and sturdy stuff only.",d:"care"},
+ {g:"Wash",gl:_svgW(_tub+'<path d="M6 21.8 H18"/>'),n:"Gentle wash",m:"One line under the tub: gentle cycle, Perm Press.",d:"care"},
+ {g:"Wash",gl:_svgW(_tub+'<path d="M6 21.3 H18"/><path d="M6 23 H18"/>'),n:"Very gentle wash",m:"Two lines under the tub: most gentle, Delicate cycle.",d:"care"},
+ {g:"Wash",gl:L_HAND,n:"Hand wash",m:"Wash by hand in cool water. No machine.",d:"care"},
+ {g:"Wash",gl:L_NOWASH,n:"Do not wash",m:"Keep it out of water completely.",d:"dont"},
+ {g:"Bleach",gl:_svgW(_tri),n:"Bleach OK",m:"Plain triangle: any bleach is OK.",d:"do"},
+ {g:"Bleach",gl:L_TRI,n:"Oxygen bleach only",m:"Lines in the triangle: oxygen bleach only. Never chlorine.",d:"care"},
+ {g:"Bleach",gl:_svgW(_tri+_x),n:"Do not bleach",m:"Crossed triangle: no bleach of any kind.",d:"dont"},
+ {g:"Dry",gl:_svgW(_dryB),n:"Tumble dry",m:"Square with a circle: tumble dryer is OK.",d:"do"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[12])),n:"Dry low",m:"One dot in the circle: dry on low heat.",d:"care"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[10.7,13.3])),n:"Dry medium",m:"Two dots in the circle: dry on medium heat.",d:"do"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[9.8,12,14.2])),n:"Dry high",m:"Three dots in the circle: dry on high heat.",d:"care"},
+ {g:"Dry",gl:_svgW(_dryB+_x),n:"Do not tumble dry",m:"Crossed dryer: hang it up instead.",d:"dont"},
+ {g:"Dry",gl:L_LINE,n:"Line dry",m:"Curve in the square: hang it on a line to dry.",d:"do"},
+ {g:"Dry",gl:_svgW('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M7 12 H17"/>'),n:"Dry flat",m:"Line across the square: lay it flat to dry, knits especially.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB),n:"Iron",m:"Plain iron: ironing is OK.",d:"do"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[12])),n:"Iron low",m:"One dot: low heat. Synthetics and shiny stuff.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[10.5,13.5])),n:"Iron medium",m:"Two dots: medium heat. Wool and blends.",d:"do"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[9,12,15])),n:"Iron high",m:"Three dots: high heat. Cotton and linen.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB+_x),n:"Do not iron",m:"Crossed iron: no iron. Steam or wear it as is.",d:"dont"},
+ {g:"Dry Clean",gl:L_CIRC,n:"Dry clean",m:"Plain circle: take it to a dry cleaner.",d:"care"},
+ {g:"Dry Clean",gl:_svgW('<circle cx="12" cy="12" r="8"/>'+_x),n:"Do not dry clean",m:"Crossed circle: no dry cleaning.",d:"dont"},
+];
+const SYM_GROUPS=["Wash","Bleach","Dry","Iron","Dry Clean"];
+const MACH_SET=[
+ {w:1,n:"Hot",m:"Whites, towels, sheets, heavy soil."},
+ {w:1,n:"Warm",m:"Colours, everyday clothes, work clothes."},
+ {w:1,n:"Cold",m:"Darks, blacks, delicates, anything that might bleed colour."},
+ {w:1,n:"Normal cycle",m:"Full wash and fast spin. Sturdy stuff only."},
+ {w:1,n:"Perm Press cycle",m:"Medium wash, slower spin. Less wrinkles."},
+ {w:1,n:"Delicate cycle",m:"Gentle wash, slowest spin. Fragile stuff only."},
+ {w:0,n:"Normal heat",m:"High heat. Cotton and sturdy stuff."},
+ {w:0,n:"Perm Press heat",m:"Medium heat. Helps let wrinkles out."},
+ {w:0,n:"Delicate heat",m:"Low heat. Fragile stuff and synthetics."},
+ {w:0,n:"No Heat",m:"Tumble only, just air. Freshens, no drying power."},
+];
+const SORT_LOADS=[
+ {id:"A",cls:"la",t:"Load A - Whites",s:"Whites, towels, sheets - Hot, Normal"},
+ {id:"B",cls:"lb",t:"Load B - Everyday colours",s:"Colours - Warm, Perm Press. Cold if bright or new"},
+ {id:"C",cls:"lc",t:"Load C - Darks + delicates",s:"Darks, delicates - Cold, Delicate or Perm Press"},
+];
+const SORT_ITEMS=[
+ ["White towel","A"],["Bed sheets","A"],["White tee","A"],["White socks","A"],
+ ["Coloured tee","B"],["Button-down shirt","B"],["Light pants","B"],["Everyday underwear","B"],
+ ["Black jeans","C"],["Dark hoodie","C"],["Workout gear","C"],["Delicate blouse","C"],
+];
+const STAINS=[
+ {n:"Food + drink",ic:"🍝",steps:["Blot it, do not rub. Rubbing spreads it.","Spot remover for food stains, right on the spot.","Wait a minute, then wash it this trip."]},
+ {n:"Grease + oil",ic:"🛢️",steps:["Blot it, do not rub.","Spot remover for grease, right on the spot.","Check it before the dryer. Grease needs a second round sometimes."]},
+ {n:"Ink",ic:"🖊️",steps:["Blot it, do not rub. Ink spreads fast.","Spot remover for ink, on a cloth under the stain.","Blot, re-apply, then wash it this trip."]},
+ {n:"Blood, sweat, grass",ic:"🩸",steps:["Cold water only. Hot water sets blood for good.","Soak in cold water with oxygen powder.","Then wash it this trip."]},
+];
+
 const QUESTS=[
   {id:"q1",ic:"🕰️",t:"Time traveller",d:"Save a look rooted before the year 2000.",auto:s=>s.saved.some(id=>{const l=LOOKS.find(x=>x.id===id);return l&&l.heri;})},
   {id:"q2",ic:"🔍",t:"Code-breaker",d:"Decode any look to see what it's made of.",auto:s=>s.decoded.length>0},
@@ -1152,27 +1251,27 @@ const CLOSET=[
   {id:"c1",name:"Papa's Chore Jacket",sil:"jacket",size:"Adult M — roll the cuffs",heri:true,metal:"gold",
    colors:["#5b3a1d","#2c2a1c","#caa14b"],lineage:["Papa Turner","Dad"],
    story:"Worn on the farm for twenty years. The left pocket still has a fleck of fence-paint Papa never washed out.",
-   offer:"free"},
+   offer:"free",cat:"Outerwear",thanks:12,interested:[]},
   {id:"c2",name:"Dad's Acid-Wash Denim",sil:"pants",size:"Big on you — belt it",heri:false,metal:"chrome",
    colors:["#7785ad","#2b3350","#cfd6ff"],lineage:["Dad"],
    story:"From Dad's skateboarding days. Already broken in to the perfect softness — you can't buy that.",
-   offer:"thanks",giver:"Dad"},
+   offer:"thanks",giver:"Dad",cat:"Bottoms",thanks:5,interested:[]},
   {id:"c3",name:"Aunt Rae's Pleated Rescue",sil:"dress",size:"Fits you now",heri:false,metal:"chrome",
    colors:["#7c3cff","#ff7a3c","#150a30"],lineage:["A charity-shop rack","Aunt Rae"],
    story:"Rae found this at the very back of a charity shop. It folds up to the size of a sandwich and springs right back.",
-   offer:"sell",price:6,cause:"the kids' clothing bank",contested:true,rival:"cousin Mia"},
+   offer:"sell",price:6,cause:"the kids' clothing bank",contested:true,rival:"cousin Mia",cat:"Dresses",thanks:8,interested:["cousin Mia"]},
   {id:"c4",name:"The Family Work Boots",sil:"shoe",size:"Half a size big",heri:true,metal:"gold",
    colors:["#3a2a18","#1c150d","#b9893f"],lineage:["Papa Turner","Dad","Aunt Rae"],
    story:"Re-soled three times. These boots have walked more miles than most cars — and they're not done yet.",
-   offer:"free",contested:true,rival:"cousin Leo"},
+   offer:"free",contested:true,rival:"cousin Leo",cat:"Shoes",thanks:19,interested:["cousin Leo"]},
   {id:"c5",name:"Mum's Techwear Shell",sil:"jacket",size:"Roomy — layer underneath",heri:false,metal:"chrome",
    colors:["#202327","#0a0b0d","#ff6a00"],lineage:["Mum"],
    story:"Properly waterproof. Mum cycled through ten winters in it and never once felt a drop.",
-   offer:"thanks",giver:"Mum"},
+   offer:"thanks",giver:"Mum",cat:"Outerwear",thanks:7,interested:[]},
   {id:"c6",name:"The Fuzzy Trail Fleece",sil:"coat",size:"Just right",heri:false,metal:"chrome",
    colors:["#1f5b3a","#ff8a3c","#e8e0cf"],lineage:["Cousin Mia"],
    story:"Mia grew out of it. Still as soft and warm as a hug on a freezing morning.",
-   offer:"sell",price:4,cause:"tree planting"},
+   offer:"sell",price:4,cause:"tree planting",cat:"Outerwear",thanks:9,interested:[]},
 ];
 
 /* ---- your crew: people who know YOU and make you fits (not history lessons) ----
@@ -1192,7 +1291,7 @@ const CREW_NOTE={
 };
 
 /* ---------- state ---------- */
-function load(){const d={saved:[],decoded:[],asked:[],quests:[],vibe:null,learnedThrift:false,claimed:[],lostFlip:[],thanks:[],fits:[],avatar:null,phoned:[],credits:0,creditLog:[],given:0,shared:false,addedFriends:[],flair:"🛹",ownedFlairs:["🛹"],name:"",isGrownUp:false,familyName:"",familyCode:"",campResponses:[],myCloset:[],myOutfits:[],cards:[],measurements:{},skin:"chrome",skinPicked:false,customSkins:[],boards:[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}]};const defBoards=()=>[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}];try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const m=Object.assign(d,s);if(!Array.isArray(m.boards)||!m.boards.length)m.boards=defBoards();if(!Array.isArray(m.cards))m.cards=[];if(!m.skinPicked&&(m.skin==="molten"||!m.skin))m.skin="chrome";return m;}}catch(e){}return d;}
+function load(){const d={saved:[],decoded:[],asked:[],quests:[],vibe:null,learnedThrift:false,claimed:[],lostFlip:[],thanks:[],fits:[],avatar:null,phoned:[],credits:0,creditLog:[],given:0,shared:false,addedFriends:[],flair:"🛹",ownedFlairs:["🛹"],name:"",isGrownUp:false,familyName:"",familyCode:"",campResponses:[],myCloset:[],myOutfits:[],cards:[],famItems:[],interest:{},itemThanks:{},flipWinner:{},pings:[],famCat:"All",measurements:{},skin:"chrome",skinPicked:false,customSkins:[],boards:[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}]};const defBoards=()=>[{id:"b1",name:"My Picks",pins:[]},{id:"b2",name:"Dream Fits",pins:[]},{id:"b3",name:"Icons",pins:[]}];try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const m=Object.assign(d,s);if(!Array.isArray(m.boards)||!m.boards.length)m.boards=defBoards();if(!Array.isArray(m.cards))m.cards=[];if(!Array.isArray(m.famItems))m.famItems=[];if(!m.interest||typeof m.interest!=="object")m.interest={};if(!m.itemThanks||typeof m.itemThanks!=="object")m.itemThanks={};if(!m.flipWinner||typeof m.flipWinner!=="object")m.flipWinner={};if(!Array.isArray(m.pings))m.pings=[];if(!m.skinPicked&&(m.skin==="molten"||!m.skin))m.skin="chrome";return m;}}catch(e){}return d;}
 function save(){state.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(state));cloudPushSoon();}
 let state=load();
 
@@ -1448,7 +1547,7 @@ function toggleSave(id){
   const i=state.saved.indexOf(id);
   if(i>=0){state.saved.splice(i,1);toast("Removed");}
   else{state.saved.unshift(id);toast("Saved to Your Vibe ✨");}
-  save();renderFeed();refreshQuests();
+  save();computePings();renderFeed();refreshQuests();
 }
 
 /* ---------- look detail ---------- */
@@ -1546,7 +1645,7 @@ function buildFit(id){
 // The Board tab (Pinterest-style): 3 nameable boards, each a grid of pins.
 function renderBoard(){
   const box=$("#boardBox"); if(!box)return;
-  box.innerHTML=cardsSectionHTML()+(state.boards||[]).map(b=>{
+  box.innerHTML=pingStripHTML()+cardsSectionHTML()+(state.boards||[]).map(b=>{
     const pins=(b.pins||[]).map(pid=>LOOKS.find(x=>x.id===pid)).filter(Boolean);
     const grid=pins.length
       ? `<div class="bgrid">${pins.map(l=>`<button class="pin" data-look="${l.id}"><div class="pic" style="--a:${l.colors[0]};--b:${l.colors[1]||l.colors[0]}">${deviceFrame("bp"+l.id,l.colors,l.era)}${lookArt(l)}</div><div class="pin-cap">${esc(l.name)}</div></button>`).join("")}</div>`
@@ -1561,6 +1660,7 @@ function renderBoard(){
   const rc=$("#remixCard"); if(rc) rc.onclick=openCardImport;
   const cm=$("#chMake"); if(cm) cm.onclick=openChallengeCard;
   $$("#boardBox .cardthumb").forEach(t=>t.onclick=()=>openCardActions(t.dataset.card));
+  bindPingButtons("#boardBox");
 }
 
 /* ---------- ask a grown-up ---------- */
@@ -2411,9 +2511,251 @@ function ensureLearnCSS(){
 .lsym{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--ink-soft)}
 .lsg{flex:none;width:34px;height:34px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;display:grid;place-items:center}
 .lsg svg{width:24px;height:24px}
+.caretools{display:grid;gap:10px;margin:0 0 18px}
+.ctool{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;cursor:pointer}
+.ctool .ci{font-size:30px;flex:none}
+.ctool b{font-size:17px;font-weight:900}
+.ctool .cs{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.ctabs button{background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.ctabs button[aria-pressed="true"]{background:var(--grad);color:#15082a;border-color:transparent}
+.rules{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.rules span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink-soft)}
+.symgroup{margin:14px 0 4px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.symbtn{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);height:52px;display:grid;place-items:center;cursor:pointer}
+.symbtn svg{width:32px;height:32px}
+.symbtn[aria-pressed="true"]{outline:2px solid var(--cyan);outline-offset:1px}
+.ctdetail{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 6px;text-align:center}
+.ctdetail .big{width:74px;height:74px;margin:0 auto 6px;color:var(--ink)}
+.ctdetail .big svg{width:74px;height:74px}
+.dobadge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:900;font-size:12px;margin-top:8px}
+.dobadge.do{background:#1d5c38;color:#b9ffd2}
+.dobadge.dont{background:#6e1f1f;color:#ffc4c4}
+.dobadge.care{background:#6b5410;color:#ffe9a8}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tagrow .tg{width:40px;height:40px;background:var(--panel);border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--ink)}
+.tagrow .tg svg{width:26px;height:26px}
+.loadbins{display:grid;gap:10px;margin:10px 0}
+.loadbin{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel)}
+.loadbin b{font-size:16px}
+.loadbin .ls{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+.loadbin.la{border-color:#e8e2d0}
+.loadbin.lb{border-color:#3a7bd5}
+.loadbin.lc{border-color:#444a66}
+.loadbin.lit{outline:3px solid var(--cyan);outline-offset:2px}
+.ctchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctchips button{background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.ctchips button[aria-pressed="true"]{background:var(--grad);color:#15082a;border-color:transparent}
+.guidebig{font-size:74px;text-align:center;margin:18px 0 8px}
+.guideline{font-size:18px;font-weight:700;text-align:center;min-height:52px}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0}
+.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--cyan)}
+.guidebtns{display:flex;gap:10px}
+.guidebtns .btn{flex:1}
+.guidecards{display:grid;gap:10px}
+.fitrow{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel);font-size:14px}
+.diycols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diycols .col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
+.diycols .col b{display:block;margin-bottom:6px;color:var(--ink)}
+.diycols .col div{color:var(--ink-soft);margin:3px 0}
 #printRoot{display:none}
 @media print{body>*{display:none!important}#printRoot{display:block!important}@page{margin:8mm}}`;
   document.head.appendChild(st);
+}
+/* ---- Care Tools: guides, decoder, sort, stain, alter ----
+   No new state keys: tool and guide progress live in memory only. */
+const GUIDES={
+ button:{t:"Sew a button",ic:"🧵",steps:[
+  ["🧵","Thread the needle. Double the thread, knot the ends together."],
+  ["📍","Sit the button on its mark. Push the needle up from underneath, through one hole."],
+  ["🔁","Down through the opposite hole. Up and down, 4 rounds."],
+  ["🪢","Wrap thread around under the button 3 times. That makes the little stem."],
+  ["✂️","Knot it underneath, snip the thread. Button on strong. Done."]]},
+ patch:{t:"Patch a rip",ic:"🩹",steps:[
+  ["✂️","Trim the loose threads. Cut a patch bigger than the rip, all round."],
+  ["📌","Pin the patch behind the rip, flat and smooth."],
+  ["🧵","Sew around the patch edge. Small stitches, all 4 sides."],
+  ["💪","Iron it flat. A visible mend is its own kind of cool. Done."]]},
+ hem:{t:"Basic hem",ic:"📐",steps:[
+  ["📍","Put it on. Mark the new length with pins or chalk."],
+  ["↩️","Fold the edge up twice, so the raw edge hides inside."],
+  ["📌","Pin all the way around, flat and even."],
+  ["🧵","Sew close to the top fold. Small, even stitches."],
+  ["💪","Iron it flat. Hem done, pants the right length."]]},
+};
+const DYE_RULES=["Never dye in a shared or building machine","The dye pot is dye-only, never food again","Grown-up help for the stovetop step","Blends come out muted","Red bleeds for the first washes"];
+const DYE_STEPS={
+ natural:[["🏷️","Natural fibre: cotton, linen, rayon, wool, silk, nylon. It bonds dye in hot tap water."],
+  ["💧","Wash it first, no softener. Softener blocks the dye."],
+  ["🪣","Bucket of hot tap water. Mix the dye in, follow the packet."],
+  ["👕","Wet the piece first, then in it goes."],
+  ["🥄","Stir, stir, stir. The first 10 minutes matter most."],
+  ["🚿","Rinse cool until the water runs clear. Wash it alone after. Done."]],
+ synthetic:[["🏷️","Synthetic: polyester, acrylic, acetate. It is plastic, dye has to melt in."],
+  ["💧","Wash it first, no softener."],
+  ["🍲","Big pot on the stove, dye-only. Grown-up on this step."],
+  ["🔥","Heat the water to just below boiling. Keep it there."],
+  ["👕","Wet the piece first, then in. Stir slowly, keep the heat up."],
+  ["🚿","Rinse warm, then cooler, until clear. Wash it alone after. Done."]],
+};
+let CT={guide:null,steps:[],step:0,title:"",washTab:"symbols",sym:null,setting:null,stain:null,tag:[]};
+function guideScreen(){
+  const s=CT.steps[CT.step],last=CT.step===CT.steps.length-1;
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">${esc(CT.title)}</h2>
+   <div class="guidebig">${s[0]}</div>
+   <div class="guideline">${esc(s[1])}</div>
+   <div class="dots">${CT.steps.map((_,i)=>`<span class="${i===CT.step?"on":""}"></span>`).join("")}</div>
+   <div style="text-align:center;color:var(--ink-dim);font-size:12px;font-weight:800">Step ${CT.step+1} of ${CT.steps.length}</div>
+   <div class="guidebtns" style="margin-top:14px">
+     ${CT.step>0?`<button class="btn alt" id="gBack">Back</button>`:`<button class="btn alt" id="gBack">Close</button>`}
+     <button class="btn" id="gNext">${last?"Done":"Next"}</button>
+   </div>`;
+  openSheet();
+  $("#gBack").onclick=()=>{if(CT.step>0){CT.step--;guideScreen();}else closeSheet();};
+  $("#gNext").onclick=()=>{if(last){closeSheet();toast("Skill learned 🧵");}else{CT.step++;guideScreen();}};
+}
+function startGuide(id){const g=GUIDES[id];CT.title=g.t;CT.steps=g.steps;CT.step=0;guideScreen();}
+function openDye(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Dye it 🎨</h2>
+   <p style="color:var(--ink-soft);margin:6px 0 10px">First call: check the fibre tag. What is it made of?</p>
+   <div class="rules">${DYE_RULES.map(r=>`<span>⚠️ ${esc(r)}</span>`).join("")}</div>
+   <div class="guidecards">
+     <button class="ctool" id="dyeNat"><span class="ci">🌿</span><span><b>Natural fibre</b><span class="cs">Cotton, linen, rayon, wool, silk, nylon - bucket method</span></span></button>
+     <button class="ctool" id="dyeSyn"><span class="ci">🔥</span><span><b>Synthetic</b><span class="cs">Polyester, acrylic, acetate - stovetop only</span></span></button>
+   </div>`;
+  openSheet();
+  $("#dyeNat").onclick=()=>{CT.title="Dye it - natural fibre";CT.steps=DYE_STEPS.natural;CT.step=0;guideScreen();};
+  $("#dyeSyn").onclick=()=>{CT.title="Dye it - synthetic";CT.steps=DYE_STEPS.synthetic;CT.step=0;guideScreen();};
+}
+function openMend(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Mend it 🧵</h2>
+   <p style="color:var(--ink-soft);margin:6px 0 12px">One step at a time. Tap a guide.</p>
+   <div class="guidecards">
+     <button class="ctool" data-guide="button"><span class="ci">🧵</span><span><b>Sew a button</b><span class="cs">5 steps</span></span></button>
+     <button class="ctool" data-guide="patch"><span class="ci">🩹</span><span><b>Patch a rip</b><span class="cs">4 steps</span></span></button>
+     <button class="ctool" data-guide="hem"><span class="ci">📐</span><span><b>Basic hem</b><span class="cs">5 steps</span></span></button>
+     <button class="ctool" id="mendDye"><span class="ci">🎨</span><span><b>Dye it</b><span class="cs">Change the colour, keep the piece</span></span></button>
+   </div>`;
+  openSheet();
+  $$("#sheetPad [data-guide]").forEach(b=>b.onclick=()=>startGuide(b.dataset.guide));
+  $("#mendDye").onclick=openDye;
+}
+function symDetailHTML(){
+  const s=SYMBOLS[CT.sym];
+  if(!s)return `<div class="ctdetail"><div style="font-size:15px;font-weight:800">Tap a symbol 👆</div><div style="color:var(--ink-soft);font-size:13px">Get it big, in plain words.</div></div>`;
+  const badge=s.d==="do"?'<span class="dobadge do">DO</span>':s.d==="dont"?'<span class="dobadge dont">DO NOT</span>':'<span class="dobadge care">CAREFUL</span>';
+  return `<div class="ctdetail"><div class="big">${s.gl}</div><b style="font-size:17px">${esc(s.n)}</b>
+   <div style="color:var(--ink-soft);font-size:14px;margin-top:4px">${esc(s.m)}</div>${badge}
+   <button class="btn alt" id="symAdd" style="margin-top:12px">Add to my tag</button></div>`;
+}
+function washPanel(){
+  const pad=$("#washBody");if(!pad)return;
+  $$("#sheetPad .ctabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wt===CT.washTab?"true":"false"));
+  if(CT.washTab==="symbols"){
+    pad.innerHTML=`
+     <div class="rules"><span>❌ X = do not</span><span>🔴 Dots = heat</span><span>〰️ Lines under = gentle</span></div>
+     <div id="symDetail">${symDetailHTML()}</div>
+     ${SYM_GROUPS.map(g=>`<div class="symgroup"><div class="lab">${g}</div><div class="symgrid">${SYMBOLS.map((s,i)=>s.g===g?`<button class="symbtn" data-sym="${i}" aria-pressed="${CT.sym===i}" aria-label="${esc(s.n)}">${s.gl}</button>`:"").join("")}</div></div>`).join("")}
+     <div class="lab" style="margin-top:16px">My tag</div>
+     <div class="tagrow">${CT.tag.length?CT.tag.map(i=>`<span class="tg">${SYMBOLS[i].gl}</span>`).join(""):'<span style="color:var(--ink-dim);font-size:13px">Nothing yet. Decode a symbol, tap Add to my tag.</span>'}</div>
+     ${CT.tag.length?`<div style="color:var(--ink-soft);font-size:13px;margin-top:6px">${CT.tag.map(i=>esc(SYMBOLS[i].n)).join(" · ")}</div><button class="btn alt" id="tagClear" style="margin-top:10px">Clear my tag</button>`:""}
+     <p style="color:var(--ink-soft);font-size:13px;margin-top:14px">The label on the clothes always wins. If the tag and this tool disagree, follow the tag.</p>`;
+    $$("#washBody [data-sym]").forEach(b=>b.onclick=()=>{CT.sym=+b.dataset.sym;washPanel();});
+    const ad=$("#symAdd");if(ad)ad.onclick=()=>{if(CT.sym!=null){CT.tag.push(CT.sym);washPanel();}};
+    const tc=$("#tagClear");if(tc)tc.onclick=()=>{CT.tag=[];washPanel();};
+  }
+  else if(CT.washTab==="machines"){
+    const st=MACH_SET[CT.setting];
+    pad.innerHTML=`
+     <div id="setDetail">${st?`<div class="ctdetail"><b style="font-size:17px">${esc(st.n)}</b><div style="color:var(--ink-soft);font-size:14px;margin-top:4px">${esc(st.m)}</div></div>`:`<div class="ctdetail"><div style="font-size:15px;font-weight:800">Tap a setting 👆</div></div>`}</div>
+     <div class="lab">Washer</div>
+     <div class="ctchips">${MACH_SET.map((s,i)=>s.w?`<button data-set="${i}" aria-pressed="${CT.setting===i}">${esc(s.n)}</button>`:"").join("")}</div>
+     <div class="lab" style="margin-top:12px">Dryer</div>
+     <div class="ctchips">${MACH_SET.map((s,i)=>!s.w?`<button data-set="${i}" aria-pressed="${CT.setting===i}">${esc(s.n)}</button>`:"").join("")}</div>
+     <div class="ctdetail" style="margin-top:14px"><div style="font-size:30px">🧺</div><b>Clean the lint trap</b><div style="color:var(--ink-soft);font-size:13px">Every load, before you start. A full trap dries slow and is a fire risk.</div></div>`;
+    $$("#washBody [data-set]").forEach(b=>b.onclick=()=>{CT.setting=+b.dataset.set;washPanel();});
+  }
+  else if(CT.washTab==="sort"){
+    pad.innerHTML=`
+     <div class="rules"><span>🧴 One total dose per load</span><span>Every product counts toward it</span><span>Less is more - duplicates of the same job do not clean more</span></div>
+     <div class="loadbins">${SORT_LOADS.map(l=>`<div class="loadbin ${l.cls}" id="bin${l.id}"><b>${esc(l.t)}</b><span class="ls">${esc(l.s)}</span></div>`).join("")}</div>
+     <div class="lab">Tap a piece - where does it go?</div>
+     <div class="ctchips">${SORT_ITEMS.map((it,i)=>`<button data-sort="${i}">${esc(it[0])}</button>`).join("")}</div>
+     <div id="sortOut" style="font-weight:800;font-size:15px;min-height:22px"></div>`;
+    $$("#washBody [data-sort]").forEach(b=>b.onclick=()=>{
+      const it=SORT_ITEMS[+b.dataset.sort],load=SORT_LOADS.find(l=>l.id===it[1]);
+      $$("#washBody .loadbin").forEach(x=>x.classList.remove("lit"));
+      const bin=$("#bin"+it[1]);if(bin)bin.classList.add("lit");
+      $("#sortOut").textContent=it[0]+" → "+load.t;
+    });
+  }
+  else{
+    const st=STAINS[CT.stain];
+    pad.innerHTML=`
+     <div class="ctchips">${STAINS.map((s,i)=>`<button data-stain="${i}" aria-pressed="${CT.stain===i}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+     ${st?`<div class="lab" style="margin:10px 0 8px">${st.ic} ${esc(st.n)} - first steps, in order</div>
+       <div>${st.steps.map((x,i)=>`<div class="fitrow"><span>${i+1}. ${esc(x)}</span></div>`).join("")}</div>
+       <div class="ctdetail" style="margin-top:12px"><b style="font-size:16px">Check the stain is gone BEFORE the dryer</b><div style="color:var(--ink-soft);font-size:13px">Heat sets a stain for good. Still there? Wash it again, do not dry it.</div></div>`
+       :`<div class="ctdetail"><div style="font-size:15px;font-weight:800">Pick a stain 👆</div><div style="color:var(--ink-soft);font-size:13px">Shared rules: blot, do not rub. Treat it, then wash it in the same trip.</div></div>`}`;
+    $$("#washBody [data-stain]").forEach(b=>b.onclick=()=>{CT.stain=+b.dataset.stain;washPanel();});
+  }
+}
+function openWash(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Wash it 🧼</h2>
+   <div class="ctabs">
+     <button data-wt="symbols">Symbols</button><button data-wt="machines">Machines</button><button data-wt="sort">Sort in 3</button><button data-wt="stains">Stain first aid</button>
+   </div>
+   <div id="washBody"></div>`;
+  openSheet();
+  $$("#sheetPad .ctabs button").forEach(b=>b.onclick=()=>{CT.washTab=b.dataset.wt;washPanel();});
+  washPanel();
+}
+function openAlter(){
+  ensureLearnCSS();
+  const m=state.measurements||{};
+  const keys=["chest","waist","hips","inseam"];
+  const have=keys.filter(k=>m[k]!=null);
+  if(!have.length){
+    $("#sheetPad").innerHTML=`
+     <h2 style="margin:0;font-size:22px;font-weight:900">Alter it ✂️</h2>
+     <div class="guidebig">📏</div>
+     <div class="guideline">Measure yourself first. Your numbers make every call here.</div>
+     <button class="btn" id="altMeasure" style="margin-top:14px;width:100%">Measure myself</button>`;
+    openSheet();
+    $("#altMeasure").onclick=()=>{closeSheet();const a=document.getElementById("acMeasure");if(a){a.open=true;a.scrollIntoView({behavior:"smooth"});}};
+    return;
+  }
+  const mine=have.map(k=>{const x=MEASURES.find(y=>y.k===k);return `<span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}: <b style="color:var(--ink)">${m[k]} cm</b></span>`;}).join("");
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Alter it ✂️</h2>
+   <div class="lab" style="margin:12px 0 8px">Your numbers</div>
+   <div class="rules">${mine}</div>
+   <div class="lab" style="margin:14px 0 8px">Will it fit? Type the garment numbers (cm)</div>
+   <div class="measgrid">${have.map(k=>{const x=MEASURES.find(y=>y.k===k);return `<label class="meas"><span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}</span><input id="f_${k}" type="number" inputmode="decimal" min="0" max="250" placeholder="-"></label>`;}).join("")}</div>
+   <button class="btn" id="fitGo" style="margin-top:12px;width:100%">Check the fit</button>
+   <div id="fitOut" style="margin-top:12px"></div>
+   <div class="lab" style="margin:16px 0 8px">Fix it yourself, or tailor job?</div>
+   <div class="diycols">
+     <div class="col"><b>🧵 DIY</b><div>Sew a button</div><div>Patch a rip</div><div>Plain hem</div><div>Iron-on fix</div></div>
+     <div class="col"><b>🪡 Tailor</b><div>Zippers</div><div>Lined or structured pieces</div><div>Shoulders</div><div>Leather and suede</div><div>Anything precious, or dry-clean only</div></div>
+   </div>`;
+  openSheet();
+  $("#fitGo").onclick=()=>{
+    const out=[];
+    have.forEach(k=>{
+      const v=parseFloat($("#f_"+k).value);if(!isFinite(v)||v<=0)return;
+      const d=v-m[k],x=MEASURES.find(y=>y.k===k);
+      const verdict=d<0?"Will not fit":d<3?"Snug":d<=10?"Fits":"Roomy";
+      out.push(`<div class="fitrow"><span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}: yours ${m[k]} cm, garment ${v} cm</span><b>${verdict}</b></div>`);
+    });
+    $("#fitOut").innerHTML=out.length?out.join("")+`<div style="color:var(--ink-soft);font-size:13px">Rough call only. Try it on when you can.</div>`:`<div style="color:var(--ink-soft);font-size:13px">Type at least one garment number.</div>`;
+  };
 }
 function renderLearn(){
   ensureLearnCSS();
@@ -2422,7 +2764,13 @@ function renderLearn(){
   const sizeRow=m.height?sizeFromHeight(m.height):null;
   const shoeRow=m.foot?shoeFromFoot(m.foot):null;
   $("#learnBox").innerHTML=`
-    <details class="accord"><summary>📏 Measure yourself <span class="ar">›</span></summary>
+    <div class="lab" style="margin:2px 0 8px">Care tools - tap, do not just read</div>
+    <div class="caretools">
+      <button class="ctool" id="ctMend"><span class="ci">🧵</span><span><b>Mend it</b><span class="cs">${esc(CARE[0][1])}</span></span></button>
+      <button class="ctool" id="ctAlter"><span class="ci">✂️</span><span><b>Alter it</b><span class="cs">Use your numbers to call it: fix it yourself, or tailor job.</span></span></button>
+      <button class="ctool" id="ctWash"><span class="ci">🧼</span><span><b>Wash it</b><span class="cs">${esc(CARE[1][1])}</span></span></button>
+    </div>
+    <details class="accord" id="acMeasure"><summary>📏 Measure yourself <span class="ar">›</span></summary>
       <div class="body">
         <p style="margin:0 0 10px">Knowing your real numbers means clothes fit <b>you</b> — online, secondhand, or hand-me-downs from family. Use a soft tape, or print our paper one. Measure in <b>centimetres (cm)</b>.</p>
         ${MEASURES.map(x=>`<div class="tip"><span class="te">${x.ic}</span><span><b style="color:var(--ink)">${esc(x.name)}.</b> ${esc(x.how)}</span></div>`).join("")}
@@ -2443,20 +2791,16 @@ function renderLearn(){
         <table class="sizetab"><tr><th>Foot</th><th>US</th><th>EU</th></tr>
         ${SHOE_CHART.map(r=>`<tr class="${shoeRow&&shoeRow.us===r.us?'hit':''}"><td>${r.cm} cm</td><td>${r.us}</td><td>${r.eu}</td></tr>`).join("")}</table>
       </div></details>
-    <details class="accord"><summary>🧼 Laundry symbols <span class="ar">›</span></summary>
-      <div class="body">
-        <p style="margin:0 0 10px">Those tiny tags speak a language. Here's how to read it — and a cross through <i>any</i> symbol always means “don't”.</p>
-        <div class="lsyms">${LAUNDRY.map(l=>`<div class="lsym"><span class="lsg">${l[0]}</span><div><b style="color:var(--ink)">${esc(l[1])}</b><br>${esc(l[2])}</div></div>`).join("")}</div>
-      </div></details>
     <details class="accord" id="acThrift"><summary>🛍️ Thrift 101 <span class="ar">›</span></summary>
       <div class="body">${THRIFT101.map(t=>`<p><b style="color:var(--ink)">${esc(t[0])}</b><br>${esc(t[1])}</p>`).join("")}</div></details>
     <details class="accord"><summary>🗣️ Style words <span class="ar">›</span></summary>
       <div class="body"><div class="gloss">${GLOSSARY.map(g=>`<div class="g"><span class="gt">${esc(g[0])}</span> — ${esc(g[1])}</div>`).join("")}</div></div></details>
     <details class="accord"><summary>🎬 Where looks come from <span class="ar">›</span></summary>
       <div class="body">${MOVEMENTS.map(mv=>`<div class="movement"><span class="me2">${mv[1]}</span><div><b style="color:var(--ink)">${esc(mv[2])}</b><br>${esc(mv[3])}</div></div>`).join("")}</div></details>
-    <details class="accord"><summary>🧵 Care & repair <span class="ar">›</span></summary>
-      <div class="body">${CARE.map(c=>`<div class="tip"><span class="te">${c[0]}</span><span>${esc(c[1])}</span></div>`).join("")}</div></details>
     <div class="safe-note" style="margin-top:16px">💛 <div>Knowing this stuff means you never have to feel small for not knowing. That's the whole point.</div></div>`;
+  $("#ctMend").onclick=openMend;
+  $("#ctAlter").onclick=openAlter;
+  $("#ctWash").onclick=openWash;
   $("#acThrift").addEventListener("toggle",e=>{if(e.target.open&&!state.learnedThrift){state.learnedThrift=true;save();refreshQuests();}});
   $("#printTape").onclick=printTapeMeasure;
   $("#saveMeas").onclick=()=>{
@@ -2499,16 +2843,22 @@ function giverOf(item){return item.giver||item.lineage[item.lineage.length-1];}
 function lineageHTML(item){
   const parts=item.lineage.map(n=>`<span>${esc(n)}</span>`);
   if(state.claimed.includes(item.id))parts.push(`<span class="you">you ✨</span>`);
-  else if(state.lostFlip.includes(item.id))parts.push(`<span>${esc(item.rival)}</span>`);
+  else if(state.lostFlip.includes(item.id))parts.push(`<span>${esc((state.flipWinner&&state.flipWinner[item.id])||item.rival||"someone")}</span>`);
   else parts.push(`<span style="opacity:.55">next?</span>`);
   return `<div class="lineage">${parts.join('<span class="ar">→</span>')}</div>`;
 }
-function offerBadge(item){
-  const o=item.offer==="free"?`<span class="offer free">🎁 Free to a good home</span>`
+function offerPill(item){
+  return item.offer==="free"?`<span class="offer free">🎁 Free to a good home</span>`
     :item.offer==="thanks"?`<span class="offer thanks">💛 Pay with a thank-you</span>`
     :`<span class="offer sell">🪙 $${item.price} · half to ${esc(item.cause)}</span>`;
-  const f=item.contested?`<span class="offer flip">⚖️ ${esc(item.rival)} wants it too</span>`:"";
-  return o+f;
+}
+function offerBadge(item){
+  const inter=(typeof interestedOf==="function"?interestedOf(item):(item.interested||[])).filter(n=>n!=="you");
+  const taken=(typeof itemTaken==="function")&&itemTaken(item);
+  const f=taken?"":inter.length>=2?`<span class="offer flip">⚖️ ${inter.length} people want it — flip decides</span>`
+    :inter.length===1?`<span class="offer flip">⚖️ ${esc(inter[0])} wants it too</span>`
+    :item.contested?`<span class="offer flip">⚖️ ${esc(item.rival)} wants it too</span>`:"";
+  return offerPill(item)+f;
 }
 /* ---- My Closet: pieces the kid actually owns ---- */
 const ITEM_TYPES=[["tee","👕","Top"],["jacket","🧥","Jacket"],["coat","🧥","Coat"],["pants","👖","Pants"],["dress","👗","Dress"],["shoe","👟","Shoes"],["cap","🧢","Hat"]];
@@ -2531,40 +2881,33 @@ function renderCloset(){
     : `<button class="btn cool" id="addItemEmpty" style="margin-bottom:10px">📸 Snap my first piece</button>
        <div class="empty"><div class="big">👚</div>Your closet's empty.<br>Snap photos of the clothes you actually own to start.</div>`;
   if(outfits.length){
-    h+=`<div class="lab" style="margin:16px 0 8px">My outfits</div>`+outfits.map(o=>`<div class="card" style="padding:12px 14px;margin-bottom:8px"><b>${esc(o.name)}</b><div class="vibes" style="margin-top:8px">${o.items.map(id=>{const it=mine.find(x=>x.id===id);return it?`<span class="vibe">${silEmoji(it.sil)} ${esc(it.name)}</span>`:"";}).join("")}</div><button class="btn alt" data-rmout="${o.id}" style="margin-top:10px">Remove</button></div>`).join("");
+    h+=`<div class="lab" style="margin:16px 0 8px">My outfits</div>`+outfits.map(o=>`<div class="card" data-outfit="${o.id}" style="padding:12px 14px;margin-bottom:8px;cursor:pointer"><b>${esc(o.name)}</b><div style="margin-top:8px">${outfitPreviewHTML(o.items)}</div><button class="btn alt" data-rmout="${o.id}" style="margin-top:10px">Remove</button></div>`).join("");
   }
   if(passed.length){
     h+=`<div class="lab" style="margin:16px 0 8px">Passed on 💛</div>`+passed.map(it=>{const z=zoneOf(it.passRegion);const local=!it.passRegion||it.passRegion==="home";return `<div class="know" style="margin-bottom:6px">${silEmoji(it.sil)} ${esc(it.name)} → <b>${esc(it.passedTo)}</b> ${z.flag}${local?"":` <span style="color:var(--ink-soft)">· ${esc(it.passShip||"a grown-up posts it")}</span>`}</div>`;}).join("");
   }
+  computePings(false); updatePingBadges();
   h+=`<div class="lab" style="margin:22px 0 10px">🧺 Family closet — passed down to you</div>`;
-  h+=CLOSET.map(item=>{
-    const claimed=state.claimed.includes(item.id), lost=state.lostFlip.includes(item.id), taken=claimed||lost;
-    let btn;
-    if(claimed)btn=`<button class="btn win" disabled>✓ Yours — kept in the family</button>`;
-    else if(lost)btn=`<button class="btn" disabled>${esc(item.rival)} won the flip 🪙</button>`;
-    else if(item.contested)btn=`<button class="btn cool" data-flip="${item.id}">🪙 Flip ${esc(item.rival)} for it</button>`;
-    else btn=`<button class="btn" data-claim="${item.id}">${item.offer==="free"?"Claim it":item.offer==="thanks"?"Claim & say thanks":("Chip in $"+item.price+" & claim")}</button>`;
-    return `<div class="card citem${taken?" taken":""}">
-      <div class="crow">
-        <div class="mp" style="--a:${item.colors[0]};--b:${item.colors[1]||item.colors[0]}">${garmentRender("cl"+item.id,item.sil,item.colors,item.metal,item.heri)}</div>
-        <div class="cmeta">
-          <div class="cname">${esc(item.name)} <span class="sz">${esc(item.size)}</span></div>
-          ${lineageHTML(item)}
-          <div class="cstory">${esc(item.story)}</div>
-          <div class="offerrow">${offerBadge(item)}</div>
-        </div>
-      </div>
-      ${btn}</div>`;
-  }).join("");
+  h+=pingStripHTML();
+  const fc=state.famCat||"All";
+  h+=`<div class="filters" style="margin:0 0 10px">${FAM_CATS.map(c=>`<button class="chip" data-fcat="${c}" aria-pressed="${c===fc}">${c}</button>`).join("")}</div>`;
+  const famShown=famItemsAll().filter(it=>fc==="All"||(it.cat||SIL_CAT[it.sil]||"Tops")===fc);
+  h+= famShown.length
+    ? `<div class="fgrid">${famShown.map(famCardHTML).join("")}</div>`
+    : `<div class="empty"><div class="big">🧺</div>Nothing under ${esc(fc)} yet.<br>List something from <b>Add my clothes</b>.</div>`;
+  h+=thanksExplainerHTML();
   $("#closetBox").innerHTML=h;
   $("#addItem").onclick=openAddItem;
   {const fm=$("#futureMirror");if(fm)fm.onclick=openFutureMirror;}
   const ae=$("#addItemEmpty");if(ae)ae.onclick=openAddItem;
   const bf=$("#buildFit");if(bf)bf.onclick=openBuildOutfit;
   $$("#closetBox .mini[data-it]").forEach(m=>m.onclick=()=>openItemActions((state.myCloset||[]).find(i=>i.id===m.dataset.it)));
-  $$("#closetBox [data-rmout]").forEach(b=>b.onclick=()=>{state.myOutfits=state.myOutfits.filter(o=>o.id!==b.dataset.rmout);save();renderCloset();toast("Removed");});
-  $$("#closetBox [data-claim]").forEach(b=>b.onclick=()=>runClaim(CLOSET.find(i=>i.id===b.dataset.claim)));
-  $$("#closetBox [data-flip]").forEach(b=>b.onclick=()=>openCoin(CLOSET.find(i=>i.id===b.dataset.flip)));
+  $$("#closetBox [data-rmout]").forEach(b=>b.onclick=e=>{e.stopPropagation();state.myOutfits=state.myOutfits.filter(o=>o.id!==b.dataset.rmout);save();renderCloset();toast("Removed");});
+  $$("#closetBox [data-outfit]").forEach(c=>c.onclick=()=>openOutfitView(c.dataset.outfit));
+  $$("#closetBox [data-fcat]").forEach(b=>b.onclick=()=>{state.famCat=b.dataset.fcat;save();renderCloset();});
+  $$("#closetBox [data-fam]").forEach(c=>c.onclick=()=>{const it=famItem(c.dataset.fam);if(it)openFamItem(it);});
+  $$("#closetBox [data-thanks]").forEach(b=>b.onclick=e=>{e.stopPropagation();const it=famItem(b.dataset.thanks);if(it){state.itemThanks=state.itemThanks||{};state.itemThanks[it.id]=(state.itemThanks[it.id]||0)+1;save();renderCloset();toast(`Thanks sent for “${it.name}” 💛`);}});
+  bindPingButtons("#closetBox");
 }
 /* shrink a chosen photo to a small thumbnail so closet pics stay tiny
    (keeps localStorage + cloud save lean). Returns a JPEG data URL. */
@@ -2585,7 +2928,7 @@ function shrinkImage(file,max,cb){
 }
 /* add a piece you own — snap a real photo, or tag it by type */
 function openAddItem(){
-  let t="tee",col=ITEM_COLORS[0],photo=null;
+  let t="tee",col=ITEM_COLORS[0],photo=null,dest="mine",fcat=SIL_CAT.tee,foffer="free";
   const lab='font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--ink-dim);font-weight:900';
   const draw=()=>{const el=$("#itPrev");if(!el)return;
     el.innerHTML=photo
@@ -2602,15 +2945,47 @@ function openAddItem(){
     <div class="filters" id="itType">${ITEM_TYPES.map(([s,e,l])=>`<button class="chip" data-s="${s}" aria-pressed="${s===t}">${e} ${l}</button>`).join("")}</div>
     <div class="lab" style="${lab};margin:14px 0 6px">Colour <span style="text-transform:none;letter-spacing:0;font-weight:600">(used only if no photo)</span></div>
     <div class="swatchrow" id="itColor">${ITEM_COLORS.map((c,i)=>`<button class="swatch" data-c="${c}" aria-pressed="${i===0}" style="background:${c}"></button>`).join("")}</div>
+    <div class="lab" style="${lab};margin:14px 0 6px">Where's it going?</div>
+    <div class="filters" id="itDest"><button class="chip" data-d="mine" aria-pressed="true">👚 Just my closet</button><button class="chip" data-d="family" aria-pressed="false">🧺 List in the family closet</button></div>
+    <div id="itFam" style="display:none">
+      <input id="itSize" placeholder="Size — e.g. Fits you now / Adult M" maxlength="40" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:10px">
+      <div class="lab" style="${lab};margin:14px 0 6px">Category</div>
+      <div class="filters" id="itCat">${FAM_CATS.slice(1).map(c=>`<button class="chip" data-c="${c}" aria-pressed="false">${c}</button>`).join("")}</div>
+      <div class="lab" style="${lab};margin:14px 0 6px">How are you passing it on?</div>
+      <div class="filters" id="itOffer"><button class="chip" data-o="free" aria-pressed="true">🎁 Gift</button><button class="chip" data-o="thanks" aria-pressed="false">💛 Pay with thanks</button><button class="chip" data-o="sell" aria-pressed="false">🏷️ Sell</button></div>
+      <div id="itSell" style="display:none">
+        <input id="itPrice" type="number" min="1" max="999" placeholder="Price $ — half goes to a cause" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink)">
+        <input id="itCause" placeholder="Cause — e.g. the kids' clothing bank" maxlength="40" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:8px">
+        <p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">As always in this app: half the price goes to the cause you name. A grown-up handles any real money.</p>
+      </div>
+      <textarea id="itStory" rows="2" placeholder="Its story — who wore it, why it deserves a next life" maxlength="200" style="width:100%;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px;font:inherit;font-weight:600;resize:none;margin-top:10px"></textarea>
+    </div>
     <button class="btn" id="itAdd" style="margin-top:16px">Add to my closet</button>`;
   draw();
   $("#itPhoto").onclick=()=>$("#itFile").click();
   $("#itFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;toast("Adding photo…");shrinkImage(f,420,d=>{if(d){photo=d;$("#itPhoto").textContent="📸 Change photo";draw();}else toast("Couldn't read that photo 🙂");});};
-  $$("#itType .chip").forEach(b=>b.onclick=()=>{t=b.dataset.s;$$("#itType .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
+  const syncCat=()=>{$$("#itCat .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===fcat));};
+  $$("#itType .chip").forEach(b=>b.onclick=()=>{t=b.dataset.s;fcat=SIL_CAT[t]||"Tops";$$("#itType .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));syncCat();draw();});
+  $$("#itDest .chip").forEach(b=>b.onclick=()=>{dest=b.dataset.d;$$("#itDest .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#itFam").style.display=dest==="family"?"block":"none";$("#itAdd").textContent=dest==="family"?"List it in the family closet 🧺":"Add to my closet";});
+  $$("#itCat .chip").forEach(b=>b.onclick=()=>{fcat=b.dataset.c;syncCat();});
+  $$("#itOffer .chip").forEach(b=>b.onclick=()=>{foffer=b.dataset.o;$$("#itOffer .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#itSell").style.display=foffer==="sell"?"block":"none";});
+  syncCat();
   $$("#itColor .swatch").forEach(b=>b.onclick=()=>{col=b.dataset.c;$$("#itColor .swatch").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
   $("#itAdd").onclick=()=>{
     const name=($("#itName").value||"").trim();
     if(!name){toast("Name your piece 🙂");return;}
+    if(dest==="family"){
+      const price=foffer==="sell"?Math.max(1,parseInt($("#itPrice").value)||1):undefined;
+      const it={id:"f"+Date.now(),name:name.slice(0,40),sil:t,size:($("#itSize").value||"").trim().slice(0,40)||"One size",
+        colors:[col,shade(col,.4)],metal:"chrome",heri:false,
+        lineage:[myName()],giver:myName(),
+        story:($("#itStory").value||"").trim().slice(0,200)||"Ready for its next chapter.",
+        offer:foffer,cat:fcat,thanks:0,interested:[],photo:photo||null,when:Date.now()};
+      if(foffer==="sell"){it.price=price;it.cause=($("#itCause").value||"").trim().slice(0,40)||"a good cause";}
+      (state.famItems=state.famItems||[]).unshift(it);
+      save();computePings();closeSheet();renderCloset();toast("Listed in the family closet 🧺");
+      return;
+    }
     (state.myCloset=state.myCloset||[]).unshift({id:"i"+Date.now(),name:name.slice(0,40),sil:t,color:col,photo:photo||null,when:Date.now()});
     save();refreshQuests();closeSheet();renderCloset();toast("Added to your closet ✨");
   };
@@ -2669,23 +3044,120 @@ function openPassItem(item){
     toast(est.local?`Passed to ${pick.name.split(" ")[0]} 💛 +5⭐`:`Passed to ${pick.name.split(" ")[0]} ${est.zone.flag} — a grown-up will post it 💛 +5⭐`);
   };
 }
-/* combine your pieces into a named outfit */
-function openBuildOutfit(){
-  const active=(state.myCloset||[]).filter(i=>!i.passedTo);
+/* ---- Outfit Builder v2: visual preview, three build sources ----
+   Piece refs stored in myOutfits items:
+   - "own:<id>"  a piece from state.myCloset
+   - "fam:<id>"  a family closet item (state.famItems or the CLOSET seeds)
+   - "look:<id>" a saved catalogue look, entering as one visual piece
+   The prefixes keep the three id spaces apart, so a fam id can never be
+   read as a look id or a closet id. Legacy v1 outfits store bare closet
+   ids with no prefix: a bare id resolves own first, then family, then
+   look, so every old outfit loads and renders with zero data loss.
+   New saves always write the prefixed form. */
+const OUTFIT_ORDER={jacket:0,coat:0,tee:1,pants:2,dress:3,shoe:4,cap:5};
+const FAM_CAT_ORDER={Outerwear:0,Tops:1,Bottoms:2,Dresses:3,Shoes:4,Accessories:5};
+function famItemMP(it,key){
+  if(it.photo)return `<div class="mp" style="position:relative;overflow:hidden;--a:#222;--b:#111"><img src="${it.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`;
+  return `<div class="mp" style="--a:${it.colors[0]};--b:${it.colors[1]||it.colors[0]}">${garmentRender(key+it.id,it.sil,it.colors,it.metal,it.heri)}</div>`;
+}
+function lookMP(l){
+  return `<div class="mp" style="--a:${l.colors[0]};--b:${l.colors[1]||l.colors[0]}">${lookArt(l)}</div>`;
+}
+function outfitPiece(ref){
+  let kind=null,id=ref;
+  const m=/^(own|fam|look):(.+)$/.exec(ref||"");
+  if(m){kind=m[1];id=m[2];}
+  const tryOwn=()=>{const it=(state.myCloset||[]).find(x=>x.id===id);return it?{ref:"own:"+id,kind:"own",id,name:it.name,sil:it.sil,passed:!!it.passedTo,mp:k=>myItemMP(it,k)}:null;};
+  const tryFam=()=>{const it=famItem(id);return it?{ref:"fam:"+id,kind:"fam",id,name:it.name,sil:it.sil,mp:k=>famItemMP(it,k)}:null;};
+  const tryLook=()=>{const l=LOOKS.find(x=>x.id===id);return l?{ref:"look:"+id,kind:"look",id,name:l.name,sil:l.sil||ART_SIL[l.id],mp:()=>lookMP(l)}:null;};
+  let p=null;
+  if(kind==="own")p=tryOwn();
+  else if(kind==="fam")p=tryFam();
+  else if(kind==="look")p=tryLook();
+  else p=tryOwn()||tryFam()||tryLook();
+  if(p){p.missing=false;return p;}
+  return {ref:ref,kind:kind||"own",id,name:"Gone",sil:null,missing:true,passed:false,mp:()=>`<div class="mp" style="display:grid;place-items:center;font-size:30px">❔</div>`};
+}
+function outfitRank(p){
+  if(p.kind==="fam"){const it=famItem(p.id);const r=FAM_CAT_ORDER[it?(it.cat||SIL_CAT[it.sil]):""];if(r!=null)return r;}
+  const r=OUTFIT_ORDER[p.sil];
+  return r!=null?r:6;
+}
+function outfitPieces(refs){
+  return (refs||[]).map(outfitPiece).map((p,i)=>[outfitRank(p),i,p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+}
+function outfitPreviewHTML(refs,large){
+  const ps=outfitPieces(refs);
+  if(!ps.length)return `<div class="empty"><div class="big">🧩</div>Nothing picked yet.<br>Tap pieces to build your outfit.</div>`;
+  return `<div class="oprev${large?" large":""}">${ps.map(p=>`<div class="opiece${p.missing?" gone":""}">${p.mp("ov")}<div class="onm">${p.missing?"Gone":esc(p.name)+(p.passed?" · passed on":"")}</div></div>`).join("")}</div>`;
+}
+/* combine pieces into a named outfit, from your closet, the family
+   closet, and your saved looks. Pass an outfit id to edit it instead. */
+function openBuildOutfit(editId){
+  const editing=editId?(state.myOutfits||[]).find(o=>o.id===editId):null;
   const sel=new Set();
-  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">Build an outfit 🧩</h2>
-    <p style="color:var(--ink-soft);margin:6px 0 10px">Tap pieces to combine them, then name your outfit.</p>
-    <div class="grid" id="boGrid">${active.map(it=>`<div class="mini" data-it="${it.id}" style="cursor:pointer">${myItemMP(it,"bo")}<div class="mn">${esc(it.name)}</div></div>`).join("")}</div>
-    <input id="boName" placeholder="Name it — e.g. Skate day" maxlength="32" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:12px">
-    <button class="btn" id="boSave" style="margin-top:12px">Save outfit</button>`;
+  if(editing)(editing.items||[]).forEach(r=>{const p=outfitPiece(r);if(!p.missing)sel.add(p.ref);});
+  const own=(state.myCloset||[]).filter(i=>!i.passedTo).map(it=>outfitPiece("own:"+it.id));
+  const fam=famItemsAll().map(it=>outfitPiece("fam:"+it.id));
+  const looks=(state.saved||[]).map(id=>LOOKS.find(x=>x.id===id)).filter(Boolean).map(l=>outfitPiece("look:"+l.id));
+  const tile=p=>`<div class="mini boTile${sel.has(p.ref)?" sel":""}" data-ref="${p.ref}" role="button" aria-pressed="${sel.has(p.ref)}" style="cursor:pointer">${p.mp("bo")}<div class="mn">${esc(p.name)}</div>${sel.has(p.ref)?`<span class="selbadge">✓</span>`:""}</div>`;
+  const grid=(arr,empty)=>arr.length?`<div class="grid">${arr.map(tile).join("")}</div>`:`<div class="empty"><div class="big">👀</div>${empty}</div>`;
+  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">${editing?"Edit outfit":"Build an outfit"} 🧩</h2>
+    <p style="color:var(--ink-soft);margin:6px 0 10px">Tap pieces. Watch your outfit come together.</p>
+    <div class="lab" style="margin:10px 0 6px">Your outfit so far</div>
+    <div id="boPrev"></div>
+    <div id="boCount" style="font-weight:800;margin-top:8px"></div>
+    <div class="lab" style="margin:16px 0 6px">👚 Your closet</div>
+    ${grid(own,`Nothing of your own yet.<br>Add clothes with <b>Add my clothes</b>.`)}
+    <div class="lab" style="margin:16px 0 6px">🧺 Family closet</div>
+    ${grid(fam,`Nothing here yet.`)}
+    <div class="lab" style="margin:16px 0 6px">✨ Saved looks</div>
+    ${grid(looks,`No saved looks yet.<br>Tap 🤍 on a look in Discover.`)}
+    <input id="boName" placeholder="Name it - e.g. Skate day" maxlength="32" value="${editing?esc(editing.name):""}" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;font:inherit;color:var(--ink);margin-top:14px">
+    <button class="btn" id="boSave" style="margin-top:12px">Save outfit</button>
+    <p id="boHint" style="color:var(--ink-soft);font-size:13px;margin:8px 0 0"></p>`;
   openSheet();
-  $$("#boGrid .mini").forEach(m=>m.onclick=()=>{const id=m.dataset.it;if(sel.has(id)){sel.delete(id);m.style.outline="";}else{sel.add(id);m.style.outline="2px solid var(--cyan)";m.style.outlineOffset="2px";}});
+  const drawPrev=()=>{
+    $("#boPrev").innerHTML=outfitPreviewHTML([...sel]);
+    $("#boCount").textContent=sel.size?`${sel.size} piece${sel.size===1?"":"s"} picked`:"";
+    $("#boHint").textContent=sel.size<2?"Pick at least 2 pieces to save your outfit.":"";
+  };
+  drawPrev();
+  $$("#sheetPad .boTile").forEach(m=>m.onclick=()=>{
+    const ref=m.dataset.ref;
+    const on=!sel.has(ref);
+    if(on)sel.add(ref);else sel.delete(ref);
+    m.classList.toggle("sel",on);
+    m.setAttribute("aria-pressed",on);
+    let b=m.querySelector(".selbadge");
+    if(on&&!b){b=document.createElement("span");b.className="selbadge";b.textContent="✓";m.appendChild(b);}
+    if(!on&&b)b.remove();
+    drawPrev();
+  });
   $("#boSave").onclick=()=>{
     if(sel.size<2){toast("Pick at least 2 pieces 🙂");return;}
     const name=($("#boName").value||"").trim()||"My outfit";
+    if(editing){
+      editing.name=name.slice(0,32);editing.items=[...sel];editing.when=Date.now();
+      save();refreshQuests();renderCloset();openOutfitView(editing.id);toast("Outfit saved 🧩");
+      return;
+    }
     (state.myOutfits=state.myOutfits||[]).unshift({id:"o"+Date.now(),name:name.slice(0,32),items:[...sel],when:Date.now()});
     save();refreshQuests();closeSheet();renderCloset();toast("Outfit saved 🧩");
   };
+}
+/* tap a saved outfit: see the whole outfit, big */
+function openOutfitView(id){
+  const o=(state.myOutfits||[]).find(x=>x.id===id);
+  if(!o)return;
+  const ps=outfitPieces(o.items);
+  $("#sheetPad").innerHTML=`<h2 style="margin:0;font-size:22px;font-weight:900">${esc(o.name)} 🧩</h2>
+    <div style="margin-top:12px">${outfitPreviewHTML(o.items,true)}</div>
+    <div style="margin-top:14px">${ps.map(p=>`<div class="know" style="margin-bottom:6px">${p.missing?`❔ <b>Gone</b> - this piece is not here any more`:`${silEmoji(p.sil)} ${esc(p.name)}${p.passed?" · passed on":""}`}</div>`).join("")}</div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" id="ovEdit">✏️ Edit outfit</button><button class="btn alt" id="ovRemove">Remove</button></div>`;
+  openSheet();
+  $("#ovEdit").onclick=()=>openBuildOutfit(o.id);
+  $("#ovRemove").onclick=()=>{state.myOutfits=state.myOutfits.filter(x=>x.id!==o.id);save();closeSheet();renderCloset();toast("Removed");};
 }
 function finalizeClaim(item){if(!state.claimed.includes(item.id))state.claimed.push(item.id);save();refreshQuests();renderCloset();}
 function runClaim(item){if(item.offer==="free"){finalizeClaim(item);toast("It's yours — kept in the family ✨");}else if(item.offer==="thanks")openThanks(item);else openSell(item);}
@@ -2741,6 +3213,185 @@ function openCoin(item){
       }
     },1150);
   };
+}
+
+/* ---------- Phase 2 port (from family-closet-phase2.html): grid + filters,
+   interest queue, dynamic coin flip, thanks counter, THANKS explainer,
+   and the wishlist -> closet ping loop. All local, one shared state. ---- */
+const FAM_CATS=["All","Outerwear","Tops","Bottoms","Dresses","Shoes","Accessories"];
+const SIL_CAT={jacket:"Outerwear",coat:"Outerwear",tee:"Tops",pants:"Bottoms",dress:"Dresses",shoe:"Shoes",cap:"Accessories"};
+function famItemsAll(){ return [...(state.famItems||[]), ...CLOSET]; }
+function famItem(id){ return famItemsAll().find(i=>i.id===id); }
+function myName(){ return (state.name||"").trim()||"You"; }
+function interestedOf(item){
+  const seed=item.interested||[];
+  const dyn=(state.interest&&state.interest[item.id])||[];
+  return [...new Set([...seed,...dyn])];
+}
+function thanksCount(item){ return (item.thanks||0)+((state.itemThanks&&state.itemThanks[item.id])||0); }
+function itemTaken(item){ return state.claimed.includes(item.id)||state.lostFlip.includes(item.id); }
+function famCardHTML(item){
+  const claimed=state.claimed.includes(item.id), taken=itemTaken(item);
+  const inter=interestedOf(item), tc=thanksCount(item);
+  const win=state.flipWinner&&state.flipWinner[item.id];
+  const media=item.photo
+    ? `<div class="mp" style="position:relative;overflow:hidden;--a:#222;--b:#111"><img src="${item.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`
+    : `<div class="mp" style="--a:${item.colors[0]};--b:${item.colors[1]||item.colors[0]}">${garmentRender("cl"+item.id,item.sil,item.colors,item.metal,item.heri)}</div>`;
+  const status= claimed?`<span class="offer free">✓ Yours</span>`
+    : taken?`<span class="offer flip">🪙 ${esc(win||item.rival||"Someone")} got it</span>`
+    : inter.length>=2?`<span class="offer flip">⚖️ Flip decides</span>`
+    : inter.length===1?`<span class="offer flip">🙋 ${inter[0]==="you"?"You want":esc(inter[0])+" wants"} it</span>`:"";
+  const pinged=(state.pings||[]).some(p=>p.itemId===item.id&&!p.seen);
+  return `<div class="fcard${taken?" taken":""}" data-fam="${item.id}">${media}
+    <div class="mn">${esc(item.name)}${pinged?" 🔔":""}</div>
+    <div class="fmeta">${esc(item.cat||SIL_CAT[item.sil]||"")} · ${esc(item.size||"")}</div>
+    <div class="offerrow">${offerPill(item)}${status}</div>
+    <div class="frow"><button class="thxbtn" data-thanks="${item.id}" aria-label="Say thanks for ${esc(item.name)}">♥ ${tc}</button><span class="fint">🙋 ${inter.length} in line</span></div>
+  </div>`;
+}
+function toggleInterest(item,forceIn){
+  state.interest=state.interest||{};
+  const cur=new Set(state.interest[item.id]||[]);
+  if(forceIn||!cur.has("you"))cur.add("you"); else cur.delete("you");
+  state.interest[item.id]=[...cur]; save();
+}
+function openFamItem(item){
+  if(!item)return;
+  const claimed=state.claimed.includes(item.id), lost=state.lostFlip.includes(item.id), taken=claimed||lost;
+  const inter=interestedOf(item), youIn=inter.includes("you"), others=inter.filter(n=>n!=="you");
+  const win=state.flipWinner&&state.flipWinner[item.id];
+  const media=item.photo
+    ? `<img src="${item.photo}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : garmentRender("fi"+item.id,item.sil,item.colors,item.metal,item.heri);
+  let action="";
+  if(claimed)action=`<button class="btn win" disabled>✓ Yours — kept in the family</button>`;
+  else if(lost)action=`<button class="btn" disabled>${esc(win||item.rival||"Someone")} won the flip 🪙</button>`;
+  else if(others.length&&youIn)action=`<button class="btn cool" id="fiFlip">🪙 Flip for it — ${inter.length} in line</button>`;
+  else action=`<button class="btn" id="fiClaim">${item.offer==="free"?"Claim it":item.offer==="thanks"?"Claim & say thanks":("Chip in $"+item.price+" & claim")}</button>`;
+  $("#sheetPad").innerHTML=`<div class="claimwrap" style="text-align:left">
+    <div class="mp" style="width:148px;height:184px;margin:6px auto;border-radius:16px;position:relative;overflow:hidden;--a:${item.colors?item.colors[0]:"#333"};--b:${item.colors?(item.colors[1]||item.colors[0]):"#111"}">${media}</div>
+    <h2 style="margin:6px 0 2px;font-size:21px;text-align:center">${esc(item.name)}</h2>
+    <p style="color:var(--ink-soft);margin:0 0 6px;text-align:center">${esc(item.cat||SIL_CAT[item.sil]||"")} · ${esc(item.size||"")}</p>
+    ${lineageHTML(item)}
+    <div class="cstory" style="margin:8px 0">${esc(item.story||"")}</div>
+    <div class="offerrow">${offerBadge(item)}</div>
+    <div class="frow" style="margin:12px 0"><button class="thxbtn" id="fiThanks">♥ Thanks · ${thanksCount(item)}</button><span class="fint">🙋 ${inter.length?inter.map(n=>n==="you"?"you":esc(n)).join(", "):"no one in line yet"}</span></div>
+    ${taken?"":`<button class="btn alt" id="fiToggle" style="margin-bottom:10px">${youIn?"Step out of the line":"🙋 I'd love this — join the line"}</button>`}
+    ${action}</div>`;
+  openSheet();
+  const th=$("#fiThanks"); if(th)th.onclick=()=>{state.itemThanks=state.itemThanks||{};state.itemThanks[item.id]=(state.itemThanks[item.id]||0)+1;save();openFamItem(item);renderCloset();};
+  const tg=$("#fiToggle"); if(tg)tg.onclick=()=>{toggleInterest(item);openFamItem(item);renderCloset();};
+  const fl=$("#fiFlip"); if(fl)fl.onclick=()=>openCoinFlip(item);
+  const cl=$("#fiClaim"); if(cl)cl.onclick=()=>{ if(others.length&&!youIn){ toggleInterest(item,true); toast("You're in line — flip for it 🪙"); openFamItem(item); renderCloset(); } else runClaim(item); };
+}
+/* dynamic multi-claimant coin flip — the winner really takes the item:
+   lineage grows, the item leaves the available grid, losers are recorded. */
+function openCoinFlip(item){
+  const pool=interestedOf(item).slice();
+  if(!pool.includes("you"))pool.push("you");
+  $("#sheetPad").innerHTML=`<div class="claimwrap">
+    <div style="font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--ink-dim);text-transform:uppercase">Fair's fair</div>
+    <h2 style="margin:6px 0 4px;font-size:22px">${pool.length} people want this</h2>
+    <p style="color:var(--ink-soft);max-width:330px;margin:0 auto 6px">${pool.map(n=>n==="you"?"you":esc(n)).join(", ")} all want “${esc(item.name)}”. Flip the coin — it picks one of you, fair and square. The winner takes it home and joins its lineage.</p>
+    <div class="coin" id="coin">🪙</div>
+    <button class="btn cool" id="flipBtn">Flip the coin</button></div>`;
+  openSheet();
+  $("#flipBtn").onclick=()=>{
+    const coin=$("#coin"),btn=$("#flipBtn");btn.disabled=true;btn.textContent="Flipping…";
+    coin.classList.remove("spin");void coin.offsetWidth;coin.classList.add("spin");
+    const winner=pool[Math.floor(Math.random()*pool.length)];
+    setTimeout(()=>{
+      const h2=document.querySelector("#sheetPad .claimwrap h2");
+      state.flipWinner=state.flipWinner||{};
+      if(state.interest)delete state.interest[item.id];
+      if(winner==="you"){
+        state.flipWinner[item.id]=state.name||"You";
+        coin.textContent="😎";
+        if(h2)h2.textContent="The coin picked you!";
+        save();
+        btn.disabled=false;btn.className="btn win";btn.textContent=item.offer==="free"?"Claim it →":item.offer==="thanks"?"Say thanks & claim →":"Chip in & claim →";
+        btn.onclick=()=>runClaim(item);
+      }else{
+        state.flipWinner[item.id]=winner;
+        coin.textContent="😅";
+        if(h2)h2.textContent=`The coin picked ${winner}`;
+        if(!state.lostFlip.includes(item.id))state.lostFlip.push(item.id);
+        save();refreshQuests();
+        btn.disabled=false;btn.className="btn alt";btn.textContent="Fair enough →";
+        btn.onclick=()=>{closeSheet();renderCloset();};
+      }
+      renderCloset();
+    },1150);
+  };
+}
+function thanksExplainerHTML(){
+  const rows=[
+    ["🎲","Fair by chance","Two people want the same thing? A coin flip decides — not who's fastest, richest or loudest."],
+    ["💛","“Thanks” is the currency","You don't collect likes here. You give and receive thanks — gratitude, both ways. Tap ♥ on any piece to say it."],
+    ["🧵","History lives in the clothes","Every piece carries its lineage — who wore it before you. A jacket with a story beats a new one."],
+    ["🤝","Honest about money","Most of this is free or gifted. When something sells here, half the price goes to the cause named on the piece — and a grown-up handles any real money, never kids."],
+    ["📦","Pass it on, or pass it forward","Outgrown something? List it in the family closet from Add my clothes. Posting to far-away family is kept at cost — a grown-up books it."],
+    ["🎁","Donate the long-runners","Something that's circulated for ages can go in a THANKS box to a local cause you choose — a real list, not just the big drop-off bin."]
+  ];
+  return `<div class="lab" style="margin:22px 0 10px">💛 How THANKS works</div>`+rows.map(x=>`<div class="know" style="margin-bottom:6px"><b>${x[0]} ${x[1]}</b><br><span style="color:var(--ink-soft)">${x[2]}</span></div>`).join("");
+}
+/* ---- the ping loop: when a closet item matches a saved/pinned look, the
+   wishlist owner gets an in-app ping (badge + strip). Local only — a static
+   PWA has no push channel, and the UI says so honestly. ---- */
+const PING_STOP=new Set(["with","your","look","looks","style","that","this","from","into","over","made","worn","soft"]);
+function pingTokens(add){ const t=new Set(); const put=s=>(s||"").toLowerCase().split(/[^a-z0-9]+/).forEach(w=>{if(w.length>=4&&!PING_STOP.has(w))t.add(w);}); add(put); return t; }
+function lookTokens(l){ return pingTokens(put=>{ put(l.name); put(l.cat); (l.vibes||[]).forEach(put); (l.pieces||[]).forEach(p=>put(p[1])); }); }
+function itemTokens(it){ return pingTokens(put=>{ put(it.name); put(it.cat); put(it.story); put({tee:"tee shirt top",jacket:"jacket coat",coat:"coat jacket fleece",pants:"pants jeans trousers denim",dress:"dress skirt",shoe:"shoes boots sneakers",cap:"cap hat toque"}[it.sil]||""); }); }
+function wishLookIds(){ const s2=new Set(state.saved||[]); (state.boards||[]).forEach(b=>(b.pins||[]).forEach(id=>s2.add(id))); return [...s2]; }
+function pingMatches(){
+  const out=[];
+  const looks=wishLookIds().map(id=>LOOKS.find(l=>l.id===id)).filter(Boolean);
+  if(!looks.length)return out;
+  for(const it of famItemsAll()){
+    if(itemTaken(it))continue;
+    if(it.giver&&it.giver===myName())continue; /* you listed it — no ping needed */
+    for(const l of looks){
+      const lt=[...lookTokens(l)], tt=[...itemTokens(it)];
+      let hit=lt.some(a=>tt.some(b=>a===b||(a.length>=4&&b.startsWith(a))||(b.length>=4&&a.startsWith(b))));
+      if(!hit&&(l.sil===it.sil||(l.pieces||[]).some(p=>(p[1]||"").toLowerCase().includes(it.sil))))hit=true;
+      if(hit)out.push({lookId:l.id,lookName:l.name,itemId:it.id,itemName:it.name});
+    }
+  }
+  return out;
+}
+function computePings(saveIt){
+  if(!state.pings)state.pings=[];
+  const matches=pingMatches();
+  const known=new Set(state.pings.map(p=>p.lookId+">"+p.itemId));
+  let changed=false;
+  for(const m of matches){ const k=m.lookId+">"+m.itemId; if(!known.has(k)){ state.pings.unshift(Object.assign({id:"p"+Date.now()+Math.floor(Math.random()*999),when:Date.now(),seen:false},m)); changed=true; } }
+  const before=state.pings.length;
+  state.pings=state.pings.filter(p=>{ const it=famItem(p.itemId); return it&&!itemTaken(it); });
+  if(state.pings.length!==before)changed=true;
+  if(changed&&saveIt!==false)save();
+  return matches;
+}
+function unseenPings(){ return (state.pings||[]).filter(p=>!p.seen); }
+function updatePingBadges(){
+  const n=unseenPings().length;
+  $$("nav.tabs button").forEach(b=>{
+    let bd=b.querySelector(".pingbadge");
+    const show=(b.dataset.go==="closet"||b.dataset.go==="board")&&n>0;
+    if(show){ if(!bd){bd=document.createElement("span");bd.className="pingbadge";b.appendChild(bd);} bd.textContent=n; }
+    else if(bd)bd.remove();
+  });
+}
+function pingStripHTML(){
+  const ps=state.pings||[]; if(!ps.length)return "";
+  return `<div class="pingstrip"><div class="lab" style="margin:0 0 6px">🔔 On your wishlist — and in the closet</div>${ps.slice(0,4).map(p=>`<button class="btn ${p.seen?"alt":"cool"}" data-ping="${p.id}" style="margin-bottom:8px">✨ “${esc(p.lookName)}” → ${esc(p.itemName)} is in the Family Closet${p.seen?"":" · NEW"}</button>`).join("")}<div style="font-size:12px;color:var(--ink-soft)">Pings live inside the app only — no notifications, no strangers. When something you saved shows up in the family closet, it lands here.</div></div>`;
+}
+function bindPingButtons(scope){
+  $$((scope||"")+" [data-ping]").forEach(b=>b.onclick=()=>{
+    const p=(state.pings||[]).find(x=>x.id===b.dataset.ping); if(!p)return;
+    p.seen=true; save(); updatePingBadges();
+    go("closet");
+    const it=famItem(p.itemId); if(it)setTimeout(()=>openFamItem(it),60);
+  });
 }
 
 /* ---------- avatar ---------- */
@@ -3459,6 +4110,7 @@ function openBulkAdd(){
   };
   openSheet();
 }
+computePings(false); updatePingBadges();
 if(!localStorage.getItem("fo_welcomed")){ ensurePeople(); setTimeout(openSetup,350); }
 
 /* ---------- install hint (Add to Home Screen) ---------- */
