@@ -1152,6 +1152,72 @@ const LAUNDRY=[
   [L_CIRC,"Circle","Take it to a dry cleaner — a grown-up job, not a home wash."],
 ];
 
+/* ---- Care Tools: symbol variants, drawn in the same stroke style ----
+   dots = heat, lines underneath = gentle, X = do not. */
+const _svgW=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'+i+'</svg>';
+const _tub='<path d="M3 9 L6 6.5 H18 L21 9 V16 a3 3 0 0 1-3 3 H6 a3 3 0 0 1-3-3 Z"/><path d="M4 10.5 q2 1.4 4 0 t4 0 4 0 4 0"/>';
+const _dots=(ys,xs)=>xs.map(x=>'<circle cx="'+x+'" cy="'+ys+'" r="1.25" fill="currentColor" stroke="none"/>').join("");
+const _tri='<path d="M12 4 L21 19 H3 Z"/>';
+const _dryB='<rect x="4" y="5" width="16" height="14" rx="1.5"/><circle cx="12" cy="12" r="4"/>';
+const _ironB='<path d="M4 16 L6 10 H18 a2 2 0 0 1 2 2 v4 Z"/><path d="M4 18 H20"/>';
+const _x='<path d="M5 5 L19 19 M19 5 L5 19" stroke-width="1.7"/>';
+const SYMBOLS=[
+ {g:"Wash",gl:_svgW(_tub),n:"Machine wash",m:"Machine wash is OK.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[12])),n:"Wash cold",m:"One dot: wash cold, gentle on colours.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[10.5,13.5])),n:"Wash warm",m:"Two dots: wash warm.",d:"do"},
+ {g:"Wash",gl:_svgW(_tub+_dots(14.5,[9,12,15])),n:"Wash hot",m:"Three dots: wash hot. Whites and sturdy stuff only.",d:"care"},
+ {g:"Wash",gl:_svgW(_tub+'<path d="M6 21.8 H18"/>'),n:"Gentle wash",m:"One line under the tub: gentle cycle, Perm Press.",d:"care"},
+ {g:"Wash",gl:_svgW(_tub+'<path d="M6 21.3 H18"/><path d="M6 23 H18"/>'),n:"Very gentle wash",m:"Two lines under the tub: most gentle, Delicate cycle.",d:"care"},
+ {g:"Wash",gl:L_HAND,n:"Hand wash",m:"Wash by hand in cool water. No machine.",d:"care"},
+ {g:"Wash",gl:L_NOWASH,n:"Do not wash",m:"Keep it out of water completely.",d:"dont"},
+ {g:"Bleach",gl:_svgW(_tri),n:"Bleach OK",m:"Plain triangle: any bleach is OK.",d:"do"},
+ {g:"Bleach",gl:L_TRI,n:"Oxygen bleach only",m:"Lines in the triangle: oxygen bleach only. Never chlorine.",d:"care"},
+ {g:"Bleach",gl:_svgW(_tri+_x),n:"Do not bleach",m:"Crossed triangle: no bleach of any kind.",d:"dont"},
+ {g:"Dry",gl:_svgW(_dryB),n:"Tumble dry",m:"Square with a circle: tumble dryer is OK.",d:"do"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[12])),n:"Dry low",m:"One dot in the circle: dry on low heat.",d:"care"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[10.7,13.3])),n:"Dry medium",m:"Two dots in the circle: dry on medium heat.",d:"do"},
+ {g:"Dry",gl:_svgW(_dryB+_dots(12,[9.8,12,14.2])),n:"Dry high",m:"Three dots in the circle: dry on high heat.",d:"care"},
+ {g:"Dry",gl:_svgW(_dryB+_x),n:"Do not tumble dry",m:"Crossed dryer: hang it up instead.",d:"dont"},
+ {g:"Dry",gl:L_LINE,n:"Line dry",m:"Curve in the square: hang it on a line to dry.",d:"do"},
+ {g:"Dry",gl:_svgW('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M7 12 H17"/>'),n:"Dry flat",m:"Line across the square: lay it flat to dry, knits especially.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB),n:"Iron",m:"Plain iron: ironing is OK.",d:"do"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[12])),n:"Iron low",m:"One dot: low heat. Synthetics and shiny stuff.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[10.5,13.5])),n:"Iron medium",m:"Two dots: medium heat. Wool and blends.",d:"do"},
+ {g:"Iron",gl:_svgW(_ironB+_dots(14,[9,12,15])),n:"Iron high",m:"Three dots: high heat. Cotton and linen.",d:"care"},
+ {g:"Iron",gl:_svgW(_ironB+_x),n:"Do not iron",m:"Crossed iron: no iron. Steam or wear it as is.",d:"dont"},
+ {g:"Dry Clean",gl:L_CIRC,n:"Dry clean",m:"Plain circle: take it to a dry cleaner.",d:"care"},
+ {g:"Dry Clean",gl:_svgW('<circle cx="12" cy="12" r="8"/>'+_x),n:"Do not dry clean",m:"Crossed circle: no dry cleaning.",d:"dont"},
+];
+const SYM_GROUPS=["Wash","Bleach","Dry","Iron","Dry Clean"];
+const MACH_SET=[
+ {w:1,n:"Hot",m:"Whites, towels, sheets, heavy soil."},
+ {w:1,n:"Warm",m:"Colours, everyday clothes, work clothes."},
+ {w:1,n:"Cold",m:"Darks, blacks, delicates, anything that might bleed colour."},
+ {w:1,n:"Normal cycle",m:"Full wash and fast spin. Sturdy stuff only."},
+ {w:1,n:"Perm Press cycle",m:"Medium wash, slower spin. Less wrinkles."},
+ {w:1,n:"Delicate cycle",m:"Gentle wash, slowest spin. Fragile stuff only."},
+ {w:0,n:"Normal heat",m:"High heat. Cotton and sturdy stuff."},
+ {w:0,n:"Perm Press heat",m:"Medium heat. Helps let wrinkles out."},
+ {w:0,n:"Delicate heat",m:"Low heat. Fragile stuff and synthetics."},
+ {w:0,n:"No Heat",m:"Tumble only, just air. Freshens, no drying power."},
+];
+const SORT_LOADS=[
+ {id:"A",cls:"la",t:"Load A - Whites",s:"Whites, towels, sheets - Hot, Normal"},
+ {id:"B",cls:"lb",t:"Load B - Everyday colours",s:"Colours - Warm, Perm Press. Cold if bright or new"},
+ {id:"C",cls:"lc",t:"Load C - Darks + delicates",s:"Darks, delicates - Cold, Delicate or Perm Press"},
+];
+const SORT_ITEMS=[
+ ["White towel","A"],["Bed sheets","A"],["White tee","A"],["White socks","A"],
+ ["Coloured tee","B"],["Button-down shirt","B"],["Light pants","B"],["Everyday underwear","B"],
+ ["Black jeans","C"],["Dark hoodie","C"],["Workout gear","C"],["Delicate blouse","C"],
+];
+const STAINS=[
+ {n:"Food + drink",ic:"🍝",steps:["Blot it, do not rub. Rubbing spreads it.","Spot remover for food stains, right on the spot.","Wait a minute, then wash it this trip."]},
+ {n:"Grease + oil",ic:"🛢️",steps:["Blot it, do not rub.","Spot remover for grease, right on the spot.","Check it before the dryer. Grease needs a second round sometimes."]},
+ {n:"Ink",ic:"🖊️",steps:["Blot it, do not rub. Ink spreads fast.","Spot remover for ink, on a cloth under the stain.","Blot, re-apply, then wash it this trip."]},
+ {n:"Blood, sweat, grass",ic:"🩸",steps:["Cold water only. Hot water sets blood for good.","Soak in cold water with oxygen powder.","Then wash it this trip."]},
+];
+
 const QUESTS=[
   {id:"q1",ic:"🕰️",t:"Time traveller",d:"Save a look rooted before the year 2000.",auto:s=>s.saved.some(id=>{const l=LOOKS.find(x=>x.id===id);return l&&l.heri;})},
   {id:"q2",ic:"🔍",t:"Code-breaker",d:"Decode any look to see what it's made of.",auto:s=>s.decoded.length>0},
@@ -2445,9 +2511,251 @@ function ensureLearnCSS(){
 .lsym{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--ink-soft)}
 .lsg{flex:none;width:34px;height:34px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;display:grid;place-items:center}
 .lsg svg{width:24px;height:24px}
+.caretools{display:grid;gap:10px;margin:0 0 18px}
+.ctool{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;cursor:pointer}
+.ctool .ci{font-size:30px;flex:none}
+.ctool b{font-size:17px;font-weight:900}
+.ctool .cs{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.ctabs button{background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.ctabs button[aria-pressed="true"]{background:var(--grad);color:#15082a;border-color:transparent}
+.rules{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.rules span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink-soft)}
+.symgroup{margin:14px 0 4px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.symbtn{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);height:52px;display:grid;place-items:center;cursor:pointer}
+.symbtn svg{width:32px;height:32px}
+.symbtn[aria-pressed="true"]{outline:2px solid var(--cyan);outline-offset:1px}
+.ctdetail{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 6px;text-align:center}
+.ctdetail .big{width:74px;height:74px;margin:0 auto 6px;color:var(--ink)}
+.ctdetail .big svg{width:74px;height:74px}
+.dobadge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:900;font-size:12px;margin-top:8px}
+.dobadge.do{background:#1d5c38;color:#b9ffd2}
+.dobadge.dont{background:#6e1f1f;color:#ffc4c4}
+.dobadge.care{background:#6b5410;color:#ffe9a8}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tagrow .tg{width:40px;height:40px;background:var(--panel);border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--ink)}
+.tagrow .tg svg{width:26px;height:26px}
+.loadbins{display:grid;gap:10px;margin:10px 0}
+.loadbin{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel)}
+.loadbin b{font-size:16px}
+.loadbin .ls{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+.loadbin.la{border-color:#e8e2d0}
+.loadbin.lb{border-color:#3a7bd5}
+.loadbin.lc{border-color:#444a66}
+.loadbin.lit{outline:3px solid var(--cyan);outline-offset:2px}
+.ctchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctchips button{background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.ctchips button[aria-pressed="true"]{background:var(--grad);color:#15082a;border-color:transparent}
+.guidebig{font-size:74px;text-align:center;margin:18px 0 8px}
+.guideline{font-size:18px;font-weight:700;text-align:center;min-height:52px}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0}
+.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--cyan)}
+.guidebtns{display:flex;gap:10px}
+.guidebtns .btn{flex:1}
+.guidecards{display:grid;gap:10px}
+.fitrow{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel);font-size:14px}
+.diycols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diycols .col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
+.diycols .col b{display:block;margin-bottom:6px;color:var(--ink)}
+.diycols .col div{color:var(--ink-soft);margin:3px 0}
 #printRoot{display:none}
 @media print{body>*{display:none!important}#printRoot{display:block!important}@page{margin:8mm}}`;
   document.head.appendChild(st);
+}
+/* ---- Care Tools: guides, decoder, sort, stain, alter ----
+   No new state keys: tool and guide progress live in memory only. */
+const GUIDES={
+ button:{t:"Sew a button",ic:"🧵",steps:[
+  ["🧵","Thread the needle. Double the thread, knot the ends together."],
+  ["📍","Sit the button on its mark. Push the needle up from underneath, through one hole."],
+  ["🔁","Down through the opposite hole. Up and down, 4 rounds."],
+  ["🪢","Wrap thread around under the button 3 times. That makes the little stem."],
+  ["✂️","Knot it underneath, snip the thread. Button on strong. Done."]]},
+ patch:{t:"Patch a rip",ic:"🩹",steps:[
+  ["✂️","Trim the loose threads. Cut a patch bigger than the rip, all round."],
+  ["📌","Pin the patch behind the rip, flat and smooth."],
+  ["🧵","Sew around the patch edge. Small stitches, all 4 sides."],
+  ["💪","Iron it flat. A visible mend is its own kind of cool. Done."]]},
+ hem:{t:"Basic hem",ic:"📐",steps:[
+  ["📍","Put it on. Mark the new length with pins or chalk."],
+  ["↩️","Fold the edge up twice, so the raw edge hides inside."],
+  ["📌","Pin all the way around, flat and even."],
+  ["🧵","Sew close to the top fold. Small, even stitches."],
+  ["💪","Iron it flat. Hem done, pants the right length."]]},
+};
+const DYE_RULES=["Never dye in a shared or building machine","The dye pot is dye-only, never food again","Grown-up help for the stovetop step","Blends come out muted","Red bleeds for the first washes"];
+const DYE_STEPS={
+ natural:[["🏷️","Natural fibre: cotton, linen, rayon, wool, silk, nylon. It bonds dye in hot tap water."],
+  ["💧","Wash it first, no softener. Softener blocks the dye."],
+  ["🪣","Bucket of hot tap water. Mix the dye in, follow the packet."],
+  ["👕","Wet the piece first, then in it goes."],
+  ["🥄","Stir, stir, stir. The first 10 minutes matter most."],
+  ["🚿","Rinse cool until the water runs clear. Wash it alone after. Done."]],
+ synthetic:[["🏷️","Synthetic: polyester, acrylic, acetate. It is plastic, dye has to melt in."],
+  ["💧","Wash it first, no softener."],
+  ["🍲","Big pot on the stove, dye-only. Grown-up on this step."],
+  ["🔥","Heat the water to just below boiling. Keep it there."],
+  ["👕","Wet the piece first, then in. Stir slowly, keep the heat up."],
+  ["🚿","Rinse warm, then cooler, until clear. Wash it alone after. Done."]],
+};
+let CT={guide:null,steps:[],step:0,title:"",washTab:"symbols",sym:null,setting:null,stain:null,tag:[]};
+function guideScreen(){
+  const s=CT.steps[CT.step],last=CT.step===CT.steps.length-1;
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">${esc(CT.title)}</h2>
+   <div class="guidebig">${s[0]}</div>
+   <div class="guideline">${esc(s[1])}</div>
+   <div class="dots">${CT.steps.map((_,i)=>`<span class="${i===CT.step?"on":""}"></span>`).join("")}</div>
+   <div style="text-align:center;color:var(--ink-dim);font-size:12px;font-weight:800">Step ${CT.step+1} of ${CT.steps.length}</div>
+   <div class="guidebtns" style="margin-top:14px">
+     ${CT.step>0?`<button class="btn alt" id="gBack">Back</button>`:`<button class="btn alt" id="gBack">Close</button>`}
+     <button class="btn" id="gNext">${last?"Done":"Next"}</button>
+   </div>`;
+  openSheet();
+  $("#gBack").onclick=()=>{if(CT.step>0){CT.step--;guideScreen();}else closeSheet();};
+  $("#gNext").onclick=()=>{if(last){closeSheet();toast("Skill learned 🧵");}else{CT.step++;guideScreen();}};
+}
+function startGuide(id){const g=GUIDES[id];CT.title=g.t;CT.steps=g.steps;CT.step=0;guideScreen();}
+function openDye(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Dye it 🎨</h2>
+   <p style="color:var(--ink-soft);margin:6px 0 10px">First call: check the fibre tag. What is it made of?</p>
+   <div class="rules">${DYE_RULES.map(r=>`<span>⚠️ ${esc(r)}</span>`).join("")}</div>
+   <div class="guidecards">
+     <button class="ctool" id="dyeNat"><span class="ci">🌿</span><span><b>Natural fibre</b><span class="cs">Cotton, linen, rayon, wool, silk, nylon - bucket method</span></span></button>
+     <button class="ctool" id="dyeSyn"><span class="ci">🔥</span><span><b>Synthetic</b><span class="cs">Polyester, acrylic, acetate - stovetop only</span></span></button>
+   </div>`;
+  openSheet();
+  $("#dyeNat").onclick=()=>{CT.title="Dye it - natural fibre";CT.steps=DYE_STEPS.natural;CT.step=0;guideScreen();};
+  $("#dyeSyn").onclick=()=>{CT.title="Dye it - synthetic";CT.steps=DYE_STEPS.synthetic;CT.step=0;guideScreen();};
+}
+function openMend(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Mend it 🧵</h2>
+   <p style="color:var(--ink-soft);margin:6px 0 12px">One step at a time. Tap a guide.</p>
+   <div class="guidecards">
+     <button class="ctool" data-guide="button"><span class="ci">🧵</span><span><b>Sew a button</b><span class="cs">5 steps</span></span></button>
+     <button class="ctool" data-guide="patch"><span class="ci">🩹</span><span><b>Patch a rip</b><span class="cs">4 steps</span></span></button>
+     <button class="ctool" data-guide="hem"><span class="ci">📐</span><span><b>Basic hem</b><span class="cs">5 steps</span></span></button>
+     <button class="ctool" id="mendDye"><span class="ci">🎨</span><span><b>Dye it</b><span class="cs">Change the colour, keep the piece</span></span></button>
+   </div>`;
+  openSheet();
+  $$("#sheetPad [data-guide]").forEach(b=>b.onclick=()=>startGuide(b.dataset.guide));
+  $("#mendDye").onclick=openDye;
+}
+function symDetailHTML(){
+  const s=SYMBOLS[CT.sym];
+  if(!s)return `<div class="ctdetail"><div style="font-size:15px;font-weight:800">Tap a symbol 👆</div><div style="color:var(--ink-soft);font-size:13px">Get it big, in plain words.</div></div>`;
+  const badge=s.d==="do"?'<span class="dobadge do">DO</span>':s.d==="dont"?'<span class="dobadge dont">DO NOT</span>':'<span class="dobadge care">CAREFUL</span>';
+  return `<div class="ctdetail"><div class="big">${s.gl}</div><b style="font-size:17px">${esc(s.n)}</b>
+   <div style="color:var(--ink-soft);font-size:14px;margin-top:4px">${esc(s.m)}</div>${badge}
+   <button class="btn alt" id="symAdd" style="margin-top:12px">Add to my tag</button></div>`;
+}
+function washPanel(){
+  const pad=$("#washBody");if(!pad)return;
+  $$("#sheetPad .ctabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wt===CT.washTab?"true":"false"));
+  if(CT.washTab==="symbols"){
+    pad.innerHTML=`
+     <div class="rules"><span>❌ X = do not</span><span>🔴 Dots = heat</span><span>〰️ Lines under = gentle</span></div>
+     <div id="symDetail">${symDetailHTML()}</div>
+     ${SYM_GROUPS.map(g=>`<div class="symgroup"><div class="lab">${g}</div><div class="symgrid">${SYMBOLS.map((s,i)=>s.g===g?`<button class="symbtn" data-sym="${i}" aria-pressed="${CT.sym===i}" aria-label="${esc(s.n)}">${s.gl}</button>`:"").join("")}</div></div>`).join("")}
+     <div class="lab" style="margin-top:16px">My tag</div>
+     <div class="tagrow">${CT.tag.length?CT.tag.map(i=>`<span class="tg">${SYMBOLS[i].gl}</span>`).join(""):'<span style="color:var(--ink-dim);font-size:13px">Nothing yet. Decode a symbol, tap Add to my tag.</span>'}</div>
+     ${CT.tag.length?`<div style="color:var(--ink-soft);font-size:13px;margin-top:6px">${CT.tag.map(i=>esc(SYMBOLS[i].n)).join(" · ")}</div><button class="btn alt" id="tagClear" style="margin-top:10px">Clear my tag</button>`:""}
+     <p style="color:var(--ink-soft);font-size:13px;margin-top:14px">The label on the clothes always wins. If the tag and this tool disagree, follow the tag.</p>`;
+    $$("#washBody [data-sym]").forEach(b=>b.onclick=()=>{CT.sym=+b.dataset.sym;washPanel();});
+    const ad=$("#symAdd");if(ad)ad.onclick=()=>{if(CT.sym!=null){CT.tag.push(CT.sym);washPanel();}};
+    const tc=$("#tagClear");if(tc)tc.onclick=()=>{CT.tag=[];washPanel();};
+  }
+  else if(CT.washTab==="machines"){
+    const st=MACH_SET[CT.setting];
+    pad.innerHTML=`
+     <div id="setDetail">${st?`<div class="ctdetail"><b style="font-size:17px">${esc(st.n)}</b><div style="color:var(--ink-soft);font-size:14px;margin-top:4px">${esc(st.m)}</div></div>`:`<div class="ctdetail"><div style="font-size:15px;font-weight:800">Tap a setting 👆</div></div>`}</div>
+     <div class="lab">Washer</div>
+     <div class="ctchips">${MACH_SET.map((s,i)=>s.w?`<button data-set="${i}" aria-pressed="${CT.setting===i}">${esc(s.n)}</button>`:"").join("")}</div>
+     <div class="lab" style="margin-top:12px">Dryer</div>
+     <div class="ctchips">${MACH_SET.map((s,i)=>!s.w?`<button data-set="${i}" aria-pressed="${CT.setting===i}">${esc(s.n)}</button>`:"").join("")}</div>
+     <div class="ctdetail" style="margin-top:14px"><div style="font-size:30px">🧺</div><b>Clean the lint trap</b><div style="color:var(--ink-soft);font-size:13px">Every load, before you start. A full trap dries slow and is a fire risk.</div></div>`;
+    $$("#washBody [data-set]").forEach(b=>b.onclick=()=>{CT.setting=+b.dataset.set;washPanel();});
+  }
+  else if(CT.washTab==="sort"){
+    pad.innerHTML=`
+     <div class="rules"><span>🧴 One total dose per load</span><span>Every product counts toward it</span><span>Less is more - duplicates of the same job do not clean more</span></div>
+     <div class="loadbins">${SORT_LOADS.map(l=>`<div class="loadbin ${l.cls}" id="bin${l.id}"><b>${esc(l.t)}</b><span class="ls">${esc(l.s)}</span></div>`).join("")}</div>
+     <div class="lab">Tap a piece - where does it go?</div>
+     <div class="ctchips">${SORT_ITEMS.map((it,i)=>`<button data-sort="${i}">${esc(it[0])}</button>`).join("")}</div>
+     <div id="sortOut" style="font-weight:800;font-size:15px;min-height:22px"></div>`;
+    $$("#washBody [data-sort]").forEach(b=>b.onclick=()=>{
+      const it=SORT_ITEMS[+b.dataset.sort],load=SORT_LOADS.find(l=>l.id===it[1]);
+      $$("#washBody .loadbin").forEach(x=>x.classList.remove("lit"));
+      const bin=$("#bin"+it[1]);if(bin)bin.classList.add("lit");
+      $("#sortOut").textContent=it[0]+" → "+load.t;
+    });
+  }
+  else{
+    const st=STAINS[CT.stain];
+    pad.innerHTML=`
+     <div class="ctchips">${STAINS.map((s,i)=>`<button data-stain="${i}" aria-pressed="${CT.stain===i}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+     ${st?`<div class="lab" style="margin:10px 0 8px">${st.ic} ${esc(st.n)} - first steps, in order</div>
+       <div>${st.steps.map((x,i)=>`<div class="fitrow"><span>${i+1}. ${esc(x)}</span></div>`).join("")}</div>
+       <div class="ctdetail" style="margin-top:12px"><b style="font-size:16px">Check the stain is gone BEFORE the dryer</b><div style="color:var(--ink-soft);font-size:13px">Heat sets a stain for good. Still there? Wash it again, do not dry it.</div></div>`
+       :`<div class="ctdetail"><div style="font-size:15px;font-weight:800">Pick a stain 👆</div><div style="color:var(--ink-soft);font-size:13px">Shared rules: blot, do not rub. Treat it, then wash it in the same trip.</div></div>`}`;
+    $$("#washBody [data-stain]").forEach(b=>b.onclick=()=>{CT.stain=+b.dataset.stain;washPanel();});
+  }
+}
+function openWash(){
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Wash it 🧼</h2>
+   <div class="ctabs">
+     <button data-wt="symbols">Symbols</button><button data-wt="machines">Machines</button><button data-wt="sort">Sort in 3</button><button data-wt="stains">Stain first aid</button>
+   </div>
+   <div id="washBody"></div>`;
+  openSheet();
+  $$("#sheetPad .ctabs button").forEach(b=>b.onclick=()=>{CT.washTab=b.dataset.wt;washPanel();});
+  washPanel();
+}
+function openAlter(){
+  ensureLearnCSS();
+  const m=state.measurements||{};
+  const keys=["chest","waist","hips","inseam"];
+  const have=keys.filter(k=>m[k]!=null);
+  if(!have.length){
+    $("#sheetPad").innerHTML=`
+     <h2 style="margin:0;font-size:22px;font-weight:900">Alter it ✂️</h2>
+     <div class="guidebig">📏</div>
+     <div class="guideline">Measure yourself first. Your numbers make every call here.</div>
+     <button class="btn" id="altMeasure" style="margin-top:14px;width:100%">Measure myself</button>`;
+    openSheet();
+    $("#altMeasure").onclick=()=>{closeSheet();const a=document.getElementById("acMeasure");if(a){a.open=true;a.scrollIntoView({behavior:"smooth"});}};
+    return;
+  }
+  const mine=have.map(k=>{const x=MEASURES.find(y=>y.k===k);return `<span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}: <b style="color:var(--ink)">${m[k]} cm</b></span>`;}).join("");
+  $("#sheetPad").innerHTML=`
+   <h2 style="margin:0;font-size:22px;font-weight:900">Alter it ✂️</h2>
+   <div class="lab" style="margin:12px 0 8px">Your numbers</div>
+   <div class="rules">${mine}</div>
+   <div class="lab" style="margin:14px 0 8px">Will it fit? Type the garment numbers (cm)</div>
+   <div class="measgrid">${have.map(k=>{const x=MEASURES.find(y=>y.k===k);return `<label class="meas"><span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}</span><input id="f_${k}" type="number" inputmode="decimal" min="0" max="250" placeholder="-"></label>`;}).join("")}</div>
+   <button class="btn" id="fitGo" style="margin-top:12px;width:100%">Check the fit</button>
+   <div id="fitOut" style="margin-top:12px"></div>
+   <div class="lab" style="margin:16px 0 8px">Fix it yourself, or tailor job?</div>
+   <div class="diycols">
+     <div class="col"><b>🧵 DIY</b><div>Sew a button</div><div>Patch a rip</div><div>Plain hem</div><div>Iron-on fix</div></div>
+     <div class="col"><b>🪡 Tailor</b><div>Zippers</div><div>Lined or structured pieces</div><div>Shoulders</div><div>Leather and suede</div><div>Anything precious, or dry-clean only</div></div>
+   </div>`;
+  openSheet();
+  $("#fitGo").onclick=()=>{
+    const out=[];
+    have.forEach(k=>{
+      const v=parseFloat($("#f_"+k).value);if(!isFinite(v)||v<=0)return;
+      const d=v-m[k],x=MEASURES.find(y=>y.k===k);
+      const verdict=d<0?"Will not fit":d<3?"Snug":d<=10?"Fits":"Roomy";
+      out.push(`<div class="fitrow"><span>${x?x.ic:""} ${x?esc(x.name.split(" ")[0]):k}: yours ${m[k]} cm, garment ${v} cm</span><b>${verdict}</b></div>`);
+    });
+    $("#fitOut").innerHTML=out.length?out.join("")+`<div style="color:var(--ink-soft);font-size:13px">Rough call only. Try it on when you can.</div>`:`<div style="color:var(--ink-soft);font-size:13px">Type at least one garment number.</div>`;
+  };
 }
 function renderLearn(){
   ensureLearnCSS();
@@ -2456,7 +2764,13 @@ function renderLearn(){
   const sizeRow=m.height?sizeFromHeight(m.height):null;
   const shoeRow=m.foot?shoeFromFoot(m.foot):null;
   $("#learnBox").innerHTML=`
-    <details class="accord"><summary>📏 Measure yourself <span class="ar">›</span></summary>
+    <div class="lab" style="margin:2px 0 8px">Care tools - tap, do not just read</div>
+    <div class="caretools">
+      <button class="ctool" id="ctMend"><span class="ci">🧵</span><span><b>Mend it</b><span class="cs">${esc(CARE[0][1])}</span></span></button>
+      <button class="ctool" id="ctAlter"><span class="ci">✂️</span><span><b>Alter it</b><span class="cs">Use your numbers to call it: fix it yourself, or tailor job.</span></span></button>
+      <button class="ctool" id="ctWash"><span class="ci">🧼</span><span><b>Wash it</b><span class="cs">${esc(CARE[1][1])}</span></span></button>
+    </div>
+    <details class="accord" id="acMeasure"><summary>📏 Measure yourself <span class="ar">›</span></summary>
       <div class="body">
         <p style="margin:0 0 10px">Knowing your real numbers means clothes fit <b>you</b> — online, secondhand, or hand-me-downs from family. Use a soft tape, or print our paper one. Measure in <b>centimetres (cm)</b>.</p>
         ${MEASURES.map(x=>`<div class="tip"><span class="te">${x.ic}</span><span><b style="color:var(--ink)">${esc(x.name)}.</b> ${esc(x.how)}</span></div>`).join("")}
@@ -2477,20 +2791,16 @@ function renderLearn(){
         <table class="sizetab"><tr><th>Foot</th><th>US</th><th>EU</th></tr>
         ${SHOE_CHART.map(r=>`<tr class="${shoeRow&&shoeRow.us===r.us?'hit':''}"><td>${r.cm} cm</td><td>${r.us}</td><td>${r.eu}</td></tr>`).join("")}</table>
       </div></details>
-    <details class="accord"><summary>🧼 Laundry symbols <span class="ar">›</span></summary>
-      <div class="body">
-        <p style="margin:0 0 10px">Those tiny tags speak a language. Here's how to read it — and a cross through <i>any</i> symbol always means “don't”.</p>
-        <div class="lsyms">${LAUNDRY.map(l=>`<div class="lsym"><span class="lsg">${l[0]}</span><div><b style="color:var(--ink)">${esc(l[1])}</b><br>${esc(l[2])}</div></div>`).join("")}</div>
-      </div></details>
     <details class="accord" id="acThrift"><summary>🛍️ Thrift 101 <span class="ar">›</span></summary>
       <div class="body">${THRIFT101.map(t=>`<p><b style="color:var(--ink)">${esc(t[0])}</b><br>${esc(t[1])}</p>`).join("")}</div></details>
     <details class="accord"><summary>🗣️ Style words <span class="ar">›</span></summary>
       <div class="body"><div class="gloss">${GLOSSARY.map(g=>`<div class="g"><span class="gt">${esc(g[0])}</span> — ${esc(g[1])}</div>`).join("")}</div></div></details>
     <details class="accord"><summary>🎬 Where looks come from <span class="ar">›</span></summary>
       <div class="body">${MOVEMENTS.map(mv=>`<div class="movement"><span class="me2">${mv[1]}</span><div><b style="color:var(--ink)">${esc(mv[2])}</b><br>${esc(mv[3])}</div></div>`).join("")}</div></details>
-    <details class="accord"><summary>🧵 Care & repair <span class="ar">›</span></summary>
-      <div class="body">${CARE.map(c=>`<div class="tip"><span class="te">${c[0]}</span><span>${esc(c[1])}</span></div>`).join("")}</div></details>
     <div class="safe-note" style="margin-top:16px">💛 <div>Knowing this stuff means you never have to feel small for not knowing. That's the whole point.</div></div>`;
+  $("#ctMend").onclick=openMend;
+  $("#ctAlter").onclick=openAlter;
+  $("#ctWash").onclick=openWash;
   $("#acThrift").addEventListener("toggle",e=>{if(e.target.open&&!state.learnedThrift){state.learnedThrift=true;save();refreshQuests();}});
   $("#printTape").onclick=printTapeMeasure;
   $("#saveMeas").onclick=()=>{
