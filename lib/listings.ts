@@ -54,16 +54,16 @@ export function getLocationBySlug(slug: string): LocationItem | undefined {
  * Entry imagery for the four worlds, used on the home tiles and on the
  * zero-listing entry screens. Entry visuals only: they are not listings,
  * carry no prices, and make no claim about stock in the newer worlds.
- * Props and Wardrobe use photographs from the existing props archive:
- * Props is the antler rack chandelier (vpc-50025212), Wardrobe is the
- * carved bamboo wardrobe cabinet (vpc-70001208). No helmet exists in the
- * archive, so Wardrobe uses the strongest wardrobe object on file.
- * Cars and Locations use web reference images added for the preview
- * (public/worlds/), chosen for vibe, not inventory.
+ * Props uses a photograph from the existing props archive: the antler
+ * rack chandelier (vpc-50025212). Wardrobe, Cars and Locations use web
+ * reference images added for the preview (public/worlds/), chosen for
+ * vibe, not inventory: Wardrobe is an Apollo 11 EVA helmet (no helmet
+ * exists in the archive), Cars is a drift car at night, Locations is a
+ * warehouse hall under stage light.
  */
 export const worldImages = {
   props: "/inventory/50025212.jpg",
-  wardrobe: "/inventory/70001208.jpg",
+  wardrobe: "/worlds/spaceman-helmet.jpg",
   cars: "/worlds/drift-car.jpg",
   locations: "/worlds/location-warehouse.jpg",
 };

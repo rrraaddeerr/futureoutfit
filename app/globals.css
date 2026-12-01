@@ -22,6 +22,8 @@
 
   --font-sans: "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui,
     sans-serif;
+  --font-display: var(--font-grotesk), "Space Grotesk", "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo,
     Consolas, monospace;
   --marker: var(--font-marker), "Comic Sans MS", cursive;
@@ -68,6 +70,7 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-display);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -686,6 +689,7 @@ h4 {
   transform: scale(1.03);
 }
 .world-tile__label {
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: 22px;
   letter-spacing: 0.14em;
@@ -738,6 +742,7 @@ h4 {
   position: absolute;
   left: 32px;
   bottom: 26px;
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(44px, 9vw, 110px);
   letter-spacing: 0.08em;

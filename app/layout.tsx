@@ -37,6 +37,16 @@ const rocksalt = localFont({
   display: "swap",
 });
 
+// Title font: Space Grotesk, the heading font on raderturner.com.
+// Loaded for headings and display labels only; body text stays on the
+// Helvetica stack in globals.css.
+const grotesk = localFont({
+  src: "./fonts/SpaceGrotesk.woff2",
+  variable: "--font-grotesk",
+  weight: "300 700",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://r-ent.co"),
   title: {
@@ -81,7 +91,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${marker.variable} ${rocksalt.variable}`}>
+    <html lang="en" className={`${marker.variable} ${rocksalt.variable} ${grotesk.variable}`}>
       <body>
         <JsonLd data={ORGANIZATION_LD} />
         <a href="#main" className="skip-link">
