@@ -29,15 +29,15 @@ export function SiteFooter() {
           <Link href="/source">Source something</Link>
         </nav>
 
-        <nav className="site-footer__col" aria-label="rent.co">
-          <h4>rent.co</h4>
+        <nav className="site-footer__col" aria-label="R-ENT.CO">
+          <h4>R-ENT.CO</h4>
           <Link href="/about">About</Link>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </nav>
       </div>
 
       <div className="site-footer__base">
-        <span>rent.co // archive online</span>
+        <span>R-ENT.CO // archive online</span>
         <span>&copy; {new Date().getFullYear()} RaderENT</span>
       </div>
     </footer>

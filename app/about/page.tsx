@@ -5,7 +5,7 @@ import { TapeLabel } from "@/components/TapeLabel";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "rent.co is an archive, a rental platform, a sourcing network, and an infrastructure system for culture. Operated by RaderENT from Vancouver, with access anywhere.",
+    "R-ENT.CO is an archive, a rental platform, a sourcing network, and an infrastructure system for culture. Operated by RaderENT from Vancouver, with access anywhere.",
 };
 
 const SERVICES = [
@@ -32,7 +32,7 @@ export default function AboutPage() {
             Infrastructure for <span className="hot">culture</span>.
           </h1>
           <p className="page-head__lead">
-            rent.co is the public platform. RaderENT is the operator behind it.
+            R-ENT.CO is the public platform. RaderENT is the operator behind it.
             Together they are rental, sourcing, and logistics for the people who
             build culture physically.
           </p>
@@ -43,7 +43,7 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="prose">
             <p>
-              Most rentals treat objects like a price list. rent.co treats them
+              Most rentals treat objects like a price list. R-ENT.CO treats them
               like an archive — curated, verified, and cross-tagged with the way
               people actually search: by era, by world, by vibe, by the room
               they&apos;re trying to build.

@@ -5,7 +5,7 @@ import { TapeLabel } from "@/components/TapeLabel";
 export const metadata: Metadata = {
   title: "Request Consult",
   description:
-    "Direct access to Rader for sourcing, creative problem-solving, and project direction. Book a consult through rent.co.",
+    "Direct access to Rader for sourcing, creative problem-solving, and project direction. Book a consult through R-ENT.CO.",
 };
 
 export default function ConsultPage() {

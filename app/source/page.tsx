@@ -5,7 +5,7 @@ import { TapeLabel } from "@/components/TapeLabel";
 export const metadata: Metadata = {
   title: "Source Something",
   description:
-    "Send the impossible request. If it isn't in the archive, rent.co works the network to source it — objects, sets, or whole worlds.",
+    "Send the impossible request. If it isn't in the archive, R-ENT.CO works the network to source it — objects, sets, or whole worlds.",
 };
 
 export default function SourcePage() {

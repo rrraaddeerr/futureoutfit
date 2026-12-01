@@ -81,7 +81,7 @@ export default async function AccessPage({
           </h1>
 
           <p className="access-screen__copy">
-            rent.co is in operator preview. Enter the code you were sent and
+            R-ENT.CO is in operator preview. Enter the code you were sent and
             step inside.
           </p>
 

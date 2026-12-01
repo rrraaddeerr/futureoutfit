@@ -9,7 +9,7 @@ import "./globals.css";
 const ORGANIZATION_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "rent.co",
+  name: "R-ENT.CO",
   alternateName: "RaderENT",
   description:
     "Inquiry-based rental, sourcing, and infrastructure for culture — operated by RaderENT.",
@@ -40,11 +40,11 @@ const rocksalt = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://r-ent.co"),
   title: {
-    default: "rent.co — Rental, sourcing, and infrastructure for culture",
-    template: "%s — rent.co",
+    default: "R-ENT.CO — Rental, sourcing, and infrastructure for culture",
+    template: "%s — R-ENT.CO",
   },
   description:
-    "rent.co is an inquiry-based rental and archive platform for curated physical inventory — sourcing, logistics, and consulting for the people who build culture. Operated by RaderENT.",
+    "R-ENT.CO is an inquiry-based rental and archive platform for curated physical inventory — sourcing, logistics, and consulting for the people who build culture. Operated by RaderENT.",
   keywords: [
     "event rental",
     "set design",
@@ -56,15 +56,15 @@ export const metadata: Metadata = {
     "RaderENT",
   ],
   openGraph: {
-    title: "rent.co — Rental, sourcing, and infrastructure for culture",
+    title: "R-ENT.CO — Rental, sourcing, and infrastructure for culture",
     description:
       "An inquiry-based rental and archive platform for curated physical inventory. Operated by RaderENT.",
-    siteName: "rent.co",
+    siteName: "R-ENT.CO",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "rent.co — Rental, sourcing, and infrastructure for culture",
+    title: "R-ENT.CO — Rental, sourcing, and infrastructure for culture",
     description:
       "An inquiry-based rental and archive platform for curated physical inventory. Operated by RaderENT.",
   },

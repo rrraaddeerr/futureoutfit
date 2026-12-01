@@ -120,7 +120,7 @@ export function PresentationView({
     <div className="present">
       <header className="present__head">
         <div className="present__head-inner wrap">
-          <div className="present__kicker">rent.co // operator preview</div>
+          <div className="present__kicker">R-ENT.CO // operator preview</div>
           <h1 className="present__title">{set.name}</h1>
           {set.client ? <div className="present__client">for {set.client}</div> : null}
           {set.intro ? <p className="present__intro">{set.intro}</p> : null}

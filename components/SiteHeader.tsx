@@ -46,7 +46,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header__bar">
-        <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="rent.co — home">
+        <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="R-ENT.CO — home">
           <BrandStamp size={64} className="brand__stamp" />
         </Link>
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getItemBySlug, priceTeaser } from "@/lib/inventory";
 
-export const alt = "rent.co archive object";
+export const alt = "R-ENT.CO archive object";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -63,7 +63,7 @@ export default async function ItemOpengraphImage({
           <div style={{ display: "flex", alignItems: "center" }}>
             <img src={truckUri} width={42} height={42} />
             <div style={{ fontSize: 34, fontWeight: 800, marginLeft: 13 }}>
-              rent.co
+              R-ENT.CO
             </div>
           </div>
           <div style={{ fontSize: 20, letterSpacing: 3, color: "#9a9a92" }}>

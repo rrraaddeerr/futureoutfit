@@ -33,7 +33,7 @@ export default function HomePage() {
       <section className="hero--image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={worldImages.cars} alt="" />
-        <span className="hero__wordmark">RENT.CO</span>
+        <span className="hero__wordmark">R-ENT.CO</span>
       </section>
 
       <section className="section">

@@ -75,7 +75,7 @@ export function ItemPlaceholder({ item }: { item: InventoryItem }) {
         fontSize="10"
         letterSpacing="1"
       >
-        rent.co // archive
+        R-ENT.CO // archive
       </text>
     </svg>
   );

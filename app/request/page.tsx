@@ -5,7 +5,7 @@ import { RequestClient } from "./RequestClient";
 export const metadata: Metadata = {
   title: "Rental Request",
   description:
-    "Submit a rental inquiry to rent.co for the objects you've selected from the archive. Manual inquiry — every request confirmed by hand.",
+    "Submit a rental inquiry to R-ENT.CO for the objects you've selected from the archive. Manual inquiry — every request confirmed by hand.",
 };
 
 export default function RequestPage() {

@@ -17,7 +17,7 @@ export function BrandStamp({
   return (
     <span
       role="img"
-      aria-label="RaderENT — rent.co"
+      aria-label="RaderENT — R-ENT.CO"
       className={`brand-stamp ${className}`}
       style={{
         display: "inline-block",

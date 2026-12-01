@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!item) return { title: "Object not found" };
   return {
     title: item.title,
-    description: `${item.description} — ${item.category}, ${item.era}. Rental inquiry via rent.co.`,
+    description: `${item.description} — ${item.category}, ${item.era}. Rental inquiry via R-ENT.CO.`,
   };
 }
 
