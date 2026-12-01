@@ -5,7 +5,7 @@ import { TapeLabel } from "@/components/TapeLabel";
 export const metadata: Metadata = {
   title: "Request Consult",
   description:
-    "Direct access to Rader for sourcing, creative problem-solving, and project direction. Book a consult through R-ENT.CO.",
+    "A direct line to Rader for sourcing, creative problem-solving, and project direction. Book a consult through R-ENT.CO.",
 };
 
 export default function ConsultPage() {
@@ -17,7 +17,7 @@ export default function ConsultPage() {
             Consult
           </TapeLabel>
           <h1>
-            Direct access to <span className="hot">Rader</span>.
+            A direct line to <span className="hot">Rader</span>.
           </h1>
           <p className="page-head__lead">
             Not every build fits a catalogue. A consult is a direct line for

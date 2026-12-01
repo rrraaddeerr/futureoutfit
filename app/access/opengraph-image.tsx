@@ -116,7 +116,7 @@ export default async function AccessOpengraphImage() {
               marginTop: 28,
             }}
           >
-            Enter your invite code at r-ent.co/access
+            Enter your invite code at r-ent.co
           </div>
         </div>
 

@@ -17,7 +17,7 @@ const ACTIONS = [
     index: "03",
     href: "/consult",
     label: "Request Consult",
-    purpose: "Direct access to Rader for sourcing and project direction.",
+    purpose: "A direct line to Rader for sourcing and project direction.",
   },
   {
     index: "04",

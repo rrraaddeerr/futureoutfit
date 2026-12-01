@@ -34,7 +34,7 @@ export default async function LocationItemPage({ params }: Params) {
       specRows={[
         { label: "Area", value: spec(item.neighbourhood) },
         { label: "Capacity", value: spec(item.capacity) },
-        { label: "Access / load in", value: spec(item.access_note) },
+        { label: "Load in", value: spec(item.access_note) },
         { label: "Power", value: spec(item.power_note) },
         { label: "Parking", value: spec(item.parking_note) },
         { label: "Hours", value: spec(item.hours_note) },

@@ -19,8 +19,15 @@ const FEATURED_CATEGORIES = [
   { label: "Office", q: "tags=Office" },
 ];
 
+// Pulled from the home featured rail by Rader (2026-11-30): the "Bad Liquor"
+// bar bottle and the podium lectern. They stay in the archive and in
+// data/inventory.json; they just do not feature on the home page.
+const FEATURED_EXCLUDED = ["vpc-116394", "vpc-208203"];
+
 export default function HomePage() {
-  const featured = getFeaturedItems(6);
+  const featured = getFeaturedItems(50)
+    .filter((item) => !FEATURED_EXCLUDED.includes(item.id))
+    .slice(0, 6);
   const worldTiles = [
     { label: "Props", href: "/archive", image: worldImages.props },
     { label: "Wardrobe", href: "/wardrobe", image: worldImages.wardrobe },
@@ -34,6 +41,16 @@ export default function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={worldImages.cars} alt="" />
         <span className="hero__wordmark">R-ENT.CO</span>
+      </section>
+
+      <section className="blurb">
+        <div className="wrap">
+          <p className="blurb__text">
+            Props, wardrobe, cars and locations for film, events and culture.
+            Rent it. Source it. Or hire the department and we produce it.
+            Vancouver, BC.
+          </p>
+        </div>
       </section>
 
       <section className="section">
@@ -55,6 +72,22 @@ export default function HomePage() {
       <section className="section section--alt">
         <div className="wrap">
           <SectionHead
+            tape="From the archive"
+            title="Featured objects"
+            note="A manually verified subset of the inventory. Availability is confirmed by hand: never a live count, never a checkout."
+            action={{ href: "/archive", label: "Browse all" }}
+          />
+          <div className="grid">
+            {featured.map((item) => (
+              <ItemCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <SectionHead
             tape="Categories"
             title="Search by function or by world"
             note="Filed under practical event categories and cross-tagged with the cultural vocabulary you actually search in."
@@ -72,30 +105,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <SectionHead
-            tape="From the archive"
-            title="Featured objects"
-            note="A manually verified subset of the inventory. Availability is confirmed by hand — never a live count, never a checkout."
-            action={{ href: "/archive", label: "Browse all" }}
-          />
-          <div className="grid">
-            {featured.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="section section--alt">
         <div className="wrap">
-          <div className="dual">
+          <div className="dual dual--three">
             <div className="dual__card">
               <TapeLabel rotate={2}>Consult</TapeLabel>
               <h3>Need direction, not just objects?</h3>
               <p>
-                Request a consult for direct access to Rader — sourcing,
+                Request a consult for a direct line to Rader: sourcing,
                 creative problem-solving, and project direction for the builds
                 that don&apos;t fit a catalogue.
               </p>
@@ -112,6 +129,13 @@ export default function HomePage() {
               </p>
               <Link href="/source" className="btn btn--ghost">
                 Source something
+              </Link>
+            </div>
+            <div className="dual__card">
+              <TapeLabel rotate={2}>Produce</TapeLabel>
+              <p>Make it, find it, do it, staff it.</p>
+              <Link href="/consult" className="btn btn--ghost">
+                Request production
               </Link>
             </div>
           </div>

@@ -19,10 +19,10 @@ export function TruckMark({
       className={className}
       aria-hidden="true"
     >
-      <path d="M2 8h17v13H2z" />
-      <path d="M19 13h6l5 5v3h-11z" />
-      <circle cx="9" cy="24" r="3" fill="var(--bg)" />
-      <circle cx="24" cy="24" r="3" fill="var(--bg)" />
+      <path d="M2 5h17v13H2z" />
+      <path d="M19 10h6l5 5v3h-11z" />
+      <circle cx="9" cy="21" r="3" fill="var(--bg)" />
+      <circle cx="24" cy="21" r="3" fill="var(--bg)" />
     </svg>
   );
 }

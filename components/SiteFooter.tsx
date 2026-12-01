@@ -16,9 +16,11 @@ export function SiteFooter() {
         <div className="site-footer__brand">
           <BrandStamp size={120} className="site-footer__stamp" />
           <p className="site-footer__line">
-            Rental, sourcing, and infrastructure for culture.
+            Props, wardrobe, cars and locations for film, events and culture.
+            Rent it. Source it. Or hire the department and we produce it.
+            Vancouver, BC.
           </p>
-          <p className="site-footer__op">Operated by RaderENT — Vancouver HQ, access anywhere.</p>
+          <p className="site-footer__op">Operated by RADER ENT - Vancouver, BC, Canada</p>
         </div>
 
         <nav className="site-footer__col" aria-label="Platform">
@@ -37,7 +39,6 @@ export function SiteFooter() {
       </div>
 
       <div className="site-footer__base">
-        <span>R-ENT.CO // archive online</span>
         <span>&copy; {new Date().getFullYear()} RaderENT</span>
       </div>
     </footer>

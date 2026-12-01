@@ -98,7 +98,7 @@ export default async function AccessPage({
 
         <div className="access-screen__base">
           {getAllItems().length} pieces in the archive · operated by RaderENT ·
-          Vancouver HQ, access anywhere
+          Vancouver HQ
         </div>
       </div>
     </div>

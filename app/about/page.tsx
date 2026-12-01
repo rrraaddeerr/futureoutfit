@@ -5,7 +5,7 @@ import { TapeLabel } from "@/components/TapeLabel";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "R-ENT.CO is an archive, a rental platform, a sourcing network, and an infrastructure system for culture. Operated by RaderENT from Vancouver, with access anywhere.",
+    "R-ENT.CO is an archive, a rental platform, a sourcing network, and an infrastructure system for culture. Operated by RaderENT from Vancouver.",
 };
 
 const SERVICES = [
@@ -110,7 +110,7 @@ export default function AboutPage() {
 
             <h2>Where we are</h2>
             <p>
-              Vancouver HQ — with access anywhere. The warehouse and the archive
+              Vancouver HQ. The warehouse and the archive
               are based in Vancouver, but sourcing, consulting, and logistics
               travel with the work. Tell us the city; we&apos;ll tell you what
               it takes.
@@ -119,7 +119,7 @@ export default function AboutPage() {
               <Link href="/consult" className="hot">
                 Request a consult
               </Link>{" "}
-              for direct access to Rader, or{" "}
+              for a direct line to Rader, or{" "}
               <Link href="/archive" className="hot">
                 browse the archive
               </Link>{" "}
